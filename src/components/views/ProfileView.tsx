@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useCivic } from '../../context/CivicContext';
+import { compressImageToDataUrl, LIMITS } from '../../lib/validation';
 import type { UserRole } from '../../types/civic';
 import { SafeImage } from '../common/SafeImage';
 import {
@@ -24,6 +25,13 @@ export const ProfileView: React.FC = () => {
     switchRoleProfile,
     updateProfile,
     showToast,
+    isCloudMode,
+    isAdminUser,
+    isSeededInCloud,
+    isSeeding,
+    signInWithGoogle,
+    seedSampleData,
+    authUser,
   } = useCivic();
 
   const citizenNav = useCitizenNavItems('profile');
@@ -61,22 +69,28 @@ export const ProfileView: React.FC = () => {
 
   const handleSaveDetails = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile(role, { name, email, phone, address });
+    updateProfile(role, isCloudMode ? { name, phone, address } : { name, email, phone, address });
   };
 
-  const handleAvatarChange = (file?: File) => {
+  const handleAvatarChange = async (file?: File) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateProfile(role, { avatar: reader.result });
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageToDataUrl(file, 320, 0.6, LIMITS.avatar);
+      updateProfile(role, { avatar: compressed });
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : 'Could not process the selected photo.',
+        'warning'
+      );
+    }
   };
 
   const handleUpdatePassword = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isCloudMode) {
+      showToast('Password management is handled by your Google account.', 'info');
+      return;
+    }
     if (newPwd.length < 8) {
       showToast('New password must be at least 8 characters.', 'warning');
       return;
@@ -105,21 +119,47 @@ export const ProfileView: React.FC = () => {
     >
       <main className="p-4 lg:p-6 max-w-4xl w-full mx-auto flex flex-col gap-6">
         {/* Role Profile Switcher */}
-        <div className="flex flex-wrap items-center gap-1 bg-surface-container p-1 rounded-xl self-start">
-          {ROLE_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => switchRoleProfile(tab.id)}
-              className={`px-3 py-1.5 rounded-lg font-label text-xs font-semibold transition-colors ${
-                role === tab.id
-                  ? 'bg-surface-container-lowest text-primary shadow-sm'
-                  : 'text-on-surface hover:text-primary'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1 bg-surface-container p-1 rounded-xl">
+            {ROLE_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => switchRoleProfile(tab.id)}
+                className={`px-3 py-1.5 rounded-lg font-label text-xs font-semibold transition-colors ${
+                  role === tab.id
+                    ? 'bg-surface-container-lowest text-primary shadow-sm'
+                    : 'text-on-surface hover:text-primary'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {!isCloudMode ? (
+              <button
+                type="button"
+                onClick={() => void signInWithGoogle()}
+                className="px-3.5 py-2 rounded-lg bg-secondary text-on-secondary hover:bg-primary transition-colors font-label text-xs font-semibold"
+              >
+                Sign In with Google
+              </button>
+            ) : (
+              isAdminUser &&
+              !isSeededInCloud && (
+                <button
+                  type="button"
+                  disabled={isSeeding}
+                  onClick={() => void seedSampleData()}
+                  className="px-3.5 py-2 rounded-lg bg-accent text-on-accent hover:opacity-90 transition-opacity font-label text-xs font-semibold disabled:opacity-60"
+                >
+                  {isSeeding ? 'Loading Sample Data...' : 'Load Sample Data'}
+                </button>
+              )
+            )}
+          </div>
         </div>
 
         {/* Profile Photo & Identity */}
@@ -136,6 +176,9 @@ export const ProfileView: React.FC = () => {
                 {activeProfile.name}
               </h2>
               <p className="text-sm text-on-surface-variant">{activeProfile.badgeText}</p>
+              {isCloudMode && authUser?.email && (
+                <p className="text-xs text-secondary mt-0.5">{authUser.email}</p>
+              )}
             </div>
           </div>
           <input
@@ -143,7 +186,7 @@ export const ProfileView: React.FC = () => {
             type="file"
             accept="image/*"
             className="hidden"
-            onChange={(e) => handleAvatarChange(e.target.files?.[0])}
+            onChange={(e) => void handleAvatarChange(e.target.files?.[0])}
           />
           <button
             type="button"
@@ -180,7 +223,8 @@ export const ProfileView: React.FC = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="civic-input"
+                disabled={isCloudMode}
+                className="civic-input disabled:opacity-60"
               />
             </label>
             <label className="flex flex-col gap-1">

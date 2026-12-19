@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing contact details and assigned portal role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["citizen", "officer", "field_worker", "admin"] },
+        "name": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 240 },
+        "wardOrDept": { "type": "string", "maxLength": 120 },
+        "avatar": { "type": "string", "maxLength": 100000 },
+        "badgeText": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "name", "email", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Civic issue report without citizen PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isPublic": { "type": "boolean" },
+        "title": { "type": "string", "maxLength": 160 },
+        "shortTitle": { "type": "string", "maxLength": 100 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Roads & Potholes",
+            "Garbage Accumulation",
+            "Water Leakage",
+            "Drainage Problems",
+            "Broken Streetlights",
+            "Electricity Infrastructure",
+            "Environmental Pollution"
+          ]
+        },
+        "description": { "type": "string", "maxLength": 2000 },
+        "location": { "type": "string", "maxLength": 240 },
+        "ward": { "type": "string", "maxLength": 60 },
+        "distance": { "type": "string", "maxLength": 40 },
+        "citizenName": { "type": "string", "maxLength": 120 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending",
+            "Under Verification",
+            "Verified",
+            "Assigned",
+            "In Progress",
+            "Resolved",
+            "Closed",
+            "Rejected"
+          ]
+        },
+        "dateReported": { "type": "string", "maxLength": 40 },
+        "dateUpdated": { "type": "string", "maxLength": 40 },
+        "reportedAgo": { "type": "string", "maxLength": 40 },
+        "department": { "type": "string", "maxLength": 120 },
+        "assignedOfficer": { "type": "string", "maxLength": 120 },
+        "assignedWorker": { "type": "string", "maxLength": 160 },
+        "deadline": { "type": "string", "maxLength": 64 },
+        "progress": { "type": "number" },
+        "instructions": { "type": "string", "maxLength": 600 },
+        "affectedCount": { "type": "number" },
+        "beforePhoto": { "type": "string", "maxLength": 120000 },
+        "afterPhoto": { "type": "string", "maxLength": 120000 },
+        "rating": { "type": "number" },
+        "ratingComment": { "type": "string", "maxLength": 500 },
+        "mapX": { "type": "number" },
+        "mapY": { "type": "number" },
+        "overdueBy": { "type": "string", "maxLength": 80 },
+        "timeline": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "isPublic",
+        "title",
+        "category",
+        "description",
+        "location",
+        "ward",
+        "citizenName",
+        "priority",
+        "status",
+        "department",
+        "assignedOfficer",
+        "assignedWorker",
+        "deadline",
+        "progress",
+        "affectedCount",
+        "mapX",
+        "mapY",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Citizen or officer comment posted under a complaint.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "author": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 80 },
+        "timestamp": { "type": "string", "maxLength": 60 },
+        "text": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "author", "role", "timestamp", "text", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped notification alert for complaint status changes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "complaintId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "message": { "type": "string", "maxLength": 600 },
+        "timestamp": { "type": "string", "maxLength": 60 },
+        "read": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["resolved", "assigned", "overdue", "verified", "info"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "message", "timestamp", "read", "type", "createdAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Public civic activity log item without PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isPublic": { "type": "boolean" },
+        "actor": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 240 },
+        "complaintId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "enum": ["resolved", "assigned", "submitted", "verified"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "isPublic", "actor", "action", "timestamp", "type", "createdAt"]
+    },
+    "MetaSeed": {
+      "title": "MetaSeed",
+      "description": "Sentinel document recording initial workspace seed state.",
+      "type": "object",
+      "properties": {
+        "seededBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seededBy", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and PII strictly isolated to owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Trusted administrator lookup documents (client read-only for self)."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Civic issue reports without PII."
+    },
+    "/complaints/{complaintId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Subcollection of comments attached to a complaint."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Private per-user notifications scoped by ownerId."
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Public neighborhood activity feed entries."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/MetaSeed" },
+      "description": "Initialization sentinel document preventing duplicate seeding."
+    }
+  }
+}

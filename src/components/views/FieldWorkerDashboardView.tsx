@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useCivic } from '../../context/CivicContext';
+import { compressImageToDataUrl, LIMITS } from '../../lib/validation';
 import { PriorityBadge, StatusBadge } from '../common/StatusBadge';
 import { SafeImage } from '../common/SafeImage';
 import { PortalShell, useWorkerNavItems } from '../layout/PortalShell';
@@ -46,15 +47,17 @@ export const FieldWorkerDashboardView: React.FC = () => {
   const [progressVal, setProgressVal] = useState<number>(activeTask?.progress || 65);
   const [progressNote, setProgressNote] = useState('');
 
-  const handlePhotoFile = (kind: 'before' | 'after', file?: File) => {
+  const handlePhotoFile = async (kind: 'before' | 'after', file?: File) => {
     if (!file || !activeTask) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        uploadTaskPhoto(activeTask.id, kind, reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageToDataUrl(file, 480, 0.55, LIMITS.photo);
+      uploadTaskPhoto(activeTask.id, kind, compressed);
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : 'Could not process the selected photo.',
+        'warning'
+      );
+    }
   };
 
   const handleSaveProgress = (e: React.FormEvent) => {

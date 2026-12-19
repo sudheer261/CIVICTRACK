@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useCivic } from '../../context/CivicContext';
 import { CATEGORIES, IMAGES } from '../../data/seedData';
+import { compressImageToDataUrl, LIMITS } from '../../lib/validation';
 import type { ComplaintPriority, IssueCategory } from '../../types/civic';
 import { SafeImage } from '../common/SafeImage';
 import { HeaderUserChip, PortalShell, useCitizenNavItems } from '../layout/PortalShell';
@@ -50,21 +51,25 @@ export const ReportIssueView: React.FC = () => {
   const [pinY, setPinY] = useState<number>(draftIssue?.pinY ?? 50);
   const [titleError, setTitleError] = useState(false);
 
-  const handleFiles = (files: FileList | null) => {
+  const handleFiles = async (files: FileList | null) => {
     if (!files) return;
     const available = Math.max(0, 5 - photos.length);
     const list = Array.from(files).slice(0, available);
-    list.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setPhotos((prev) => [...prev, reader.result as string].slice(0, 5));
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-    if (list.length > 0) {
-      showToast(`Added ${list.length} photograph${list.length > 1 ? 's' : ''}.`);
+    let added = 0;
+    for (const file of list) {
+      try {
+        const compressed = await compressImageToDataUrl(file, 480, 0.55, LIMITS.photo);
+        setPhotos((prev) => [...prev, compressed].slice(0, 5));
+        added += 1;
+      } catch (error) {
+        showToast(
+          error instanceof Error ? error.message : 'Could not process one of the selected photos.',
+          'warning'
+        );
+      }
+    }
+    if (added > 0) {
+      showToast(`Added ${added} photograph${added > 1 ? 's' : ''}.`);
     }
   };
 

@@ -14,11 +14,12 @@ const ROLE_OPTIONS: { id: UserRole; label: string }[] = [
 ];
 
 export const AuthView: React.FC = () => {
-  const { navigate, signInAsRole, showToast } = useCivic();
+  const { navigate, signInAsRole, signInWithGoogle, showToast } = useCivic();
   const [tab, setTab] = useState<AuthTab>('login');
   const [selectedRole, setSelectedRole] = useState<UserRole>('citizen');
   const [email, setEmail] = useState<string>(DEFAULT_PROFILES.citizen.email);
   const [password, setPassword] = useState<string>('••••••••••••');
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   // Register state
   const [regName, setRegName] = useState('');
@@ -32,6 +33,15 @@ export const AuthView: React.FC = () => {
   // Reset state
   const [resetEmail, setResetEmail] = useState('');
   const [resetSent, setResetSent] = useState(false);
+
+  const handleGoogleSignIn = async () => {
+    setGoogleBusy(true);
+    try {
+      await signInWithGoogle();
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
 
   const handleSelectRole = (next: UserRole) => {
     setSelectedRole(next);
@@ -114,6 +124,32 @@ export const AuthView: React.FC = () => {
       {/* Right Split Panel */}
       <main className="lg:col-span-7 flex items-center justify-center p-4 lg:p-12">
         <div className="w-full max-w-lg bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-6 lg:p-8 flex flex-col gap-6">
+          {/* Primary Firebase Google Sign-In */}
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={googleBusy}
+              className="w-full py-2.5 px-4 rounded-lg border border-outline bg-surface-container-lowest hover:bg-surface-container text-primary transition-colors font-label text-sm font-semibold inline-flex items-center justify-center gap-2.5 disabled:opacity-60"
+            >
+              <span className="material-symbols-outlined text-lg text-secondary" aria-hidden="true">
+                login
+              </span>
+              <span>{googleBusy ? 'Signing in...' : 'Continue with Google'}</span>
+            </button>
+            <p className="text-[11px] text-center text-on-surface-variant">
+              Sign in with Google to save complaints, comments, and updates in Cloud Firestore.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="h-px flex-1 bg-outline-variant" />
+            <span className="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
+              Or preview locally
+            </span>
+            <div className="h-px flex-1 bg-outline-variant" />
+          </div>
+
           {/* Tabs */}
           <div
             role="tablist"
@@ -155,7 +191,7 @@ export const AuthView: React.FC = () => {
                   Sign in to CivicTrack
                 </h2>
                 <p className="text-xs text-on-surface-variant mt-1">
-                  Select your portal role and enter your credentials.
+                  Select a portal role to preview the dashboard locally.
                 </p>
               </div>
 
@@ -219,7 +255,7 @@ export const AuthView: React.FC = () => {
                 type="submit"
                 className="w-full py-2.5 rounded-lg bg-secondary text-on-secondary hover:bg-primary transition-colors mt-1 font-label text-sm font-semibold"
               >
-                Sign In to Portal
+                Open Portal Preview
               </button>
             </form>
           )}

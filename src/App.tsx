@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ToastContainer } from './components/common/Toast';
 import { AdminDashboardView } from './components/views/AdminDashboardView';
 import { AuthView } from './components/views/AuthView';
@@ -57,9 +58,11 @@ const AppRouter: React.FC = () => {
 
 export default function App() {
   return (
-    <CivicProvider>
-      <AppRouter />
-      <ToastContainer />
-    </CivicProvider>
+    <ErrorBoundary>
+      <CivicProvider>
+        <AppRouter />
+        <ToastContainer />
+      </CivicProvider>
+    </ErrorBoundary>
   );
 }

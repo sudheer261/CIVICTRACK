@@ -54,6 +54,8 @@ export interface CommentItem {
 
 export interface Complaint {
   id: string;
+  ownerId?: string;
+  isPublic?: boolean;
   title: string;
   shortTitle?: string;
   category: IssueCategory;
