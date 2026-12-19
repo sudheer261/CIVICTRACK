@@ -32,9 +32,28 @@ service cloud.firestore {
       return isVerified() && request.auth.token.email == 'sudheerchinaboyina@gmail.com';
     }
 
+    function userProfilePath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function hasRole(roleName) {
+      return isVerified()
+        && exists(userProfilePath(request.auth.uid))
+        && get(userProfilePath(request.auth.uid)).data.role == roleName;
+    }
+
     function isAdmin() {
-      return isBootstrappedAdmin() ||
-        (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      return isBootstrappedAdmin()
+        || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)))
+        || hasRole('admin');
+    }
+
+    function isOfficer() {
+      return hasRole('officer');
+    }
+
+    function isFieldWorker() {
+      return hasRole('field_worker');
     }
 
     function isOptString(data, key, maxLen) {
@@ -180,30 +199,35 @@ service cloud.firestore {
         && data.seededAt is timestamp;
     }
 
-    // ---------- /users (Private PII) ----------
+    // ---------- /users (Private PII & Trusted Role Assignment) ----------
     match /users/{userId} {
       allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
       allow list: if isAdmin();
+      // Outside users can ONLY self-register as 'citizen'. Only bootstrapped/existing admins can create an 'admin' profile.
       allow create: if isVerified()
         && isValidId(userId)
         && isValidUserProfile(incoming())
         && incoming().uid == request.auth.uid
         && request.auth.uid == userId
-        && (incoming().role != 'admin' || isAdmin())
+        && (incoming().role == 'citizen' || isBootstrappedAdmin())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
+      // Only admins can change user roles; owners can only edit their own contact details (never role/uid/createdAt).
       allow update: if isVerified()
         && isValidId(userId)
         && isValidUserProfile(incoming())
-        && (isAdmin() || (
-          request.auth.uid == userId
-          && incoming().uid == existing().uid
-          && incoming().role == existing().role
-          && incoming().createdAt == existing().createdAt
-          && incoming().diff(existing()).affectedKeys().hasOnly([
-            'name', 'title', 'phone', 'address', 'wardOrDept', 'avatar', 'badgeText', 'updatedAt'
-          ])
-        ))
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin()
+          || (
+            request.auth.uid == userId
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'title', 'phone', 'address', 'wardOrDept', 'avatar', 'badgeText', 'updatedAt'
+            ])
+          )
+        )
         && incoming().updatedAt == request.time;
       allow delete: if isAdmin() && isValidId(userId);
     }
@@ -241,8 +265,31 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          isAdmin() || (
-            // Terminal state lock for non-admins
+          // Administrator: full workflow control
+          isAdmin()
+          ||
+          // Officer: dispatch field worker & update SLA/instructions on open complaints
+          (
+            isOfficer()
+            && !(existing().status in ['Closed', 'Rejected'])
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'assignedWorker', 'deadline', 'instructions', 'progress', 'dateUpdated', 'timeline', 'updatedAt'
+            ])
+            && incoming().status in ['Verified', 'Assigned', 'In Progress']
+          )
+          ||
+          // Field Worker: accept task, update progress, upload photos, mark Resolved
+          (
+            isFieldWorker()
+            && !(existing().status in ['Closed', 'Rejected'])
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'progress', 'beforePhoto', 'afterPhoto', 'overdueBy', 'dateUpdated', 'timeline', 'updatedAt'
+            ])
+            && incoming().status in ['In Progress', 'Resolved']
+          )
+          ||
+          // Citizen actions (locked once Closed or Rejected)
+          (
             !(existing().status in ['Closed', 'Rejected']) && (
               // Action 1: Community upvote toggle
               (

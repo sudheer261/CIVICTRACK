@@ -99,6 +99,7 @@ export interface NotificationItem {
 }
 
 export interface UserProfile {
+  uid?: string;
   role: UserRole;
   name: string;
   title: string;

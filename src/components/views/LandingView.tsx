@@ -1,11 +1,19 @@
 import React from 'react';
-import { useCivic } from '../../context/CivicContext';
+import { getDefaultDashboardForRole, useCivic } from '../../context/CivicContext';
 import { CATEGORIES, IMAGES } from '../../data/seedData';
 import { SafeImage } from '../common/SafeImage';
 import { StatusBadge } from '../common/StatusBadge';
 
 export const LandingView: React.FC = () => {
-  const { complaints, navigate, signInAsRole } = useCivic();
+  const { complaints, navigate, authUser, role } = useCivic();
+
+  const openPortal = () => {
+    if (!authUser) {
+      navigate('auth');
+      return;
+    }
+    navigate(getDefaultDashboardForRole(role));
+  };
 
   const recentCards = [
     complaints.find((c) => c.id === 'CT-2026-0419'),
@@ -244,14 +252,14 @@ export const LandingView: React.FC = () => {
                   bg: 'bg-primary text-on-primary',
                   title: 'Authorities Verify',
                   desc: 'Municipal coordinators validate the report, set priority, and route it to the right department.',
-                  onClick: () => signInAsRole('admin'),
+                  onClick: openPortal,
                 },
                 {
                   icon: 'engineering',
                   bg: 'bg-warning text-on-warning',
                   title: 'Team Takes Action',
                   desc: 'Assigned field workers receive the task on mobile, travel on-site, and post live progress updates.',
-                  onClick: () => signInAsRole('field_worker'),
+                  onClick: openPortal,
                 },
                 {
                   icon: 'verified',
@@ -424,31 +432,17 @@ export const LandingView: React.FC = () => {
               <div className="flex flex-wrap gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => signInAsRole('citizen')}
-                  className="px-4 py-2 rounded-lg bg-secondary text-on-secondary hover:bg-surface-container-lowest hover:text-primary transition-colors text-xs font-semibold"
+                  onClick={openPortal}
+                  className="px-5 py-2.5 rounded-lg bg-secondary text-on-secondary hover:bg-surface-container-lowest hover:text-primary transition-colors text-xs font-semibold"
                 >
-                  Open Citizen Portal
+                  {authUser ? 'Open My Portal' : 'Sign In to Your Account'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => signInAsRole('admin')}
-                  className="px-4 py-2 rounded-lg border border-outline/30 text-on-primary hover:bg-surface-container-lowest/10 transition-colors text-xs font-semibold"
+                  onClick={() => navigate('report-issue')}
+                  className="px-5 py-2.5 rounded-lg border border-outline/30 text-on-primary hover:bg-surface-container-lowest/10 transition-colors text-xs font-semibold"
                 >
-                  Admin Console
-                </button>
-                <button
-                  type="button"
-                  onClick={() => signInAsRole('officer')}
-                  className="px-4 py-2 rounded-lg border border-outline/30 text-on-primary hover:bg-surface-container-lowest/10 transition-colors text-xs font-semibold"
-                >
-                  Officer Portal
-                </button>
-                <button
-                  type="button"
-                  onClick={() => signInAsRole('field_worker')}
-                  className="px-4 py-2 rounded-lg border border-outline/30 text-on-primary hover:bg-surface-container-lowest/10 transition-colors text-xs font-semibold"
-                >
-                  Field Crew App
+                  Report an Issue
                 </button>
               </div>
             </div>

@@ -111,7 +111,9 @@ export const ReportIssueView: React.FC = () => {
       mapX: pinX,
       mapY: pinY,
     });
-    navigate('complaint-details', { complaintId: created.id });
+    if (created) {
+      navigate('complaint-details', { complaintId: created.id });
+    }
   };
 
   return (

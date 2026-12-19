@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useCivic } from '../../context/CivicContext';
 import { compressImageToDataUrl, LIMITS } from '../../lib/validation';
-import type { UserRole } from '../../types/civic';
 import { SafeImage } from '../common/SafeImage';
 import {
   PortalShell,
@@ -11,25 +10,15 @@ import {
   useWorkerNavItems,
 } from '../layout/PortalShell';
 
-const ROLE_TABS: { id: UserRole; label: string }[] = [
-  { id: 'citizen', label: 'Citizen' },
-  { id: 'officer', label: 'Officer' },
-  { id: 'field_worker', label: 'Field Worker' },
-  { id: 'admin', label: 'Administrator' },
-];
-
 export const ProfileView: React.FC = () => {
   const {
     role,
     profiles,
-    switchRoleProfile,
     updateProfile,
     showToast,
-    isCloudMode,
     isAdminUser,
     isSeededInCloud,
     isSeeding,
-    signInWithGoogle,
     seedSampleData,
     authUser,
   } = useCivic();
@@ -52,24 +41,18 @@ export const ProfileView: React.FC = () => {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState(activeProfile.name);
-  const [email, setEmail] = useState(activeProfile.email);
   const [phone, setPhone] = useState(activeProfile.phone);
   const [address, setAddress] = useState(activeProfile.address);
 
-  const [currentPwd, setCurrentPwd] = useState('••••••••');
-  const [newPwd, setNewPwd] = useState('');
-  const [confirmPwd, setConfirmPwd] = useState('');
-
   useEffect(() => {
     setName(activeProfile.name);
-    setEmail(activeProfile.email);
     setPhone(activeProfile.phone);
     setAddress(activeProfile.address);
-  }, [role, activeProfile.name, activeProfile.email, activeProfile.phone, activeProfile.address]);
+  }, [role, activeProfile.name, activeProfile.phone, activeProfile.address]);
 
   const handleSaveDetails = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile(role, isCloudMode ? { name, phone, address } : { name, email, phone, address });
+    updateProfile(role, { name, phone, address });
   };
 
   const handleAvatarChange = async (file?: File) => {
@@ -83,25 +66,6 @@ export const ProfileView: React.FC = () => {
         'warning'
       );
     }
-  };
-
-  const handleUpdatePassword = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isCloudMode) {
-      showToast('Password management is handled by your Google account.', 'info');
-      return;
-    }
-    if (newPwd.length < 8) {
-      showToast('New password must be at least 8 characters.', 'warning');
-      return;
-    }
-    if (newPwd !== confirmPwd) {
-      showToast('New passwords do not match.', 'error');
-      return;
-    }
-    setNewPwd('');
-    setConfirmPwd('');
-    showToast('Account password updated securely.');
   };
 
   return (
@@ -118,48 +82,25 @@ export const ProfileView: React.FC = () => {
       }
     >
       <main className="p-4 lg:p-6 max-w-4xl w-full mx-auto flex flex-col gap-6">
-        {/* Role Profile Switcher */}
+        {/* Account Role Badge (read-only) & Admin Seed Action */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 bg-surface-container p-1 rounded-xl">
-            {ROLE_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => switchRoleProfile(tab.id)}
-                className={`px-3 py-1.5 rounded-lg font-label text-xs font-semibold transition-colors ${
-                  role === tab.id
-                    ? 'bg-surface-container-lowest text-primary shadow-sm'
-                    : 'text-on-surface hover:text-primary'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-secondary-container text-on-secondary-container font-label text-xs font-semibold">
+            <span className="material-symbols-outlined text-base" aria-hidden="true">
+              verified_user
+            </span>
+            <span className="capitalize">Assigned Role: {role.replace('_', ' ')}</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {!isCloudMode ? (
-              <button
-                type="button"
-                onClick={() => void signInWithGoogle()}
-                className="px-3.5 py-2 rounded-lg bg-secondary text-on-secondary hover:bg-primary transition-colors font-label text-xs font-semibold"
-              >
-                Sign In with Google
-              </button>
-            ) : (
-              isAdminUser &&
-              !isSeededInCloud && (
-                <button
-                  type="button"
-                  disabled={isSeeding}
-                  onClick={() => void seedSampleData()}
-                  className="px-3.5 py-2 rounded-lg bg-accent text-on-accent hover:opacity-90 transition-opacity font-label text-xs font-semibold disabled:opacity-60"
-                >
-                  {isSeeding ? 'Loading Sample Data...' : 'Load Sample Data'}
-                </button>
-              )
-            )}
-          </div>
+          {isAdminUser && !isSeededInCloud && (
+            <button
+              type="button"
+              disabled={isSeeding}
+              onClick={() => void seedSampleData()}
+              className="px-3.5 py-2 rounded-lg bg-accent text-on-accent hover:opacity-90 transition-opacity font-label text-xs font-semibold disabled:opacity-60"
+            >
+              {isSeeding ? 'Loading Sample Data...' : 'Load Sample Data'}
+            </button>
+          )}
         </div>
 
         {/* Profile Photo & Identity */}
@@ -176,7 +117,7 @@ export const ProfileView: React.FC = () => {
                 {activeProfile.name}
               </h2>
               <p className="text-sm text-on-surface-variant">{activeProfile.badgeText}</p>
-              {isCloudMode && authUser?.email && (
+              {authUser?.email && (
                 <p className="text-xs text-secondary mt-0.5">{authUser.email}</p>
               )}
             </div>
@@ -217,13 +158,12 @@ export const ProfileView: React.FC = () => {
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-label text-xs font-semibold text-on-surface">
-                Email Address
+                Email Address (Google Account)
               </span>
               <input
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={isCloudMode}
+                value={authUser?.email || activeProfile.email}
+                disabled
                 className="civic-input disabled:opacity-60"
               />
             </label>
@@ -260,58 +200,15 @@ export const ProfileView: React.FC = () => {
           </div>
         </form>
 
-        {/* Change Password */}
-        <form
-          onSubmit={handleUpdatePassword}
-          className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-6 flex flex-col gap-4"
-        >
-          <h3 className="font-headline text-lg font-semibold text-primary border-b border-outline-variant pb-2">
-            Change Password
+        <section className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-6 flex flex-col gap-2">
+          <h3 className="font-headline text-base font-semibold text-primary">
+            Account Security &amp; Access
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <label className="flex flex-col gap-1">
-              <span className="font-label text-xs font-semibold text-on-surface">
-                Current Password
-              </span>
-              <input
-                type="password"
-                value={currentPwd}
-                onChange={(e) => setCurrentPwd(e.target.value)}
-                className="civic-input"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="font-label text-xs font-semibold text-on-surface">New Password</span>
-              <input
-                type="password"
-                value={newPwd}
-                onChange={(e) => setNewPwd(e.target.value)}
-                placeholder="Min. 8 characters"
-                className="civic-input"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="font-label text-xs font-semibold text-on-surface">
-                Confirm New Password
-              </span>
-              <input
-                type="password"
-                value={confirmPwd}
-                onChange={(e) => setConfirmPwd(e.target.value)}
-                placeholder="Repeat new password"
-                className="civic-input"
-              />
-            </label>
-          </div>
-          <div className="flex justify-end pt-2">
-            <button
-              type="submit"
-              className="px-6 py-2 rounded-lg bg-primary text-on-primary hover:bg-secondary transition-colors font-label text-sm font-semibold"
-            >
-              Update Password
-            </button>
-          </div>
-        </form>
+          <p className="text-xs text-on-surface-variant leading-relaxed">
+            Your login credentials are managed securely through your verified Google account. Role
+            permissions can only be changed by an authorized City Administrator.
+          </p>
+        </section>
       </main>
     </PortalShell>
   );

@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { useCivic } from '../../context/CivicContext';
 import { DEPARTMENTS, FIELD_WORKERS, OFFICERS } from '../../data/seedData';
+import type { UserRole } from '../../types/civic';
 import { PriorityBadge, StatusBadge } from '../common/StatusBadge';
 import { HeaderUserChip, PortalShell, useAdminNavItems } from '../layout/PortalShell';
 
 export const AdminDashboardView: React.FC = () => {
   const {
     profiles,
+    managedUsers,
+    updateUserRole,
     complaints,
     adminSection,
     pendingCount,
@@ -192,31 +195,62 @@ export const AdminDashboardView: React.FC = () => {
 
         {adminSection === 'users' && (
           <section className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-outline-variant flex items-center justify-between">
-              <h2 className="font-headline text-base font-semibold text-primary">Portal Accounts</h2>
-              <span className="text-xs text-on-surface-variant">Role-based access enabled</span>
+            <div className="p-5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-headline text-base font-semibold text-primary">
+                  Registered Portal Accounts
+                </h2>
+                <p className="text-xs text-on-surface-variant mt-0.5">
+                  New outside users start as Citizens. Assign Officer or Field Worker access here.
+                </p>
+              </div>
+              <span className="text-xs font-label font-semibold text-secondary">
+                {managedUsers.length} account{managedUsers.length === 1 ? '' : 's'}
+              </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-surface-container-low border-b border-outline-variant">
                   <tr>
                     <th className="px-4 py-3 font-label text-xs font-semibold text-on-surface-variant">Name</th>
-                    <th className="px-4 py-3 font-label text-xs font-semibold text-on-surface-variant">Role</th>
                     <th className="px-4 py-3 font-label text-xs font-semibold text-on-surface-variant">Email</th>
                     <th className="px-4 py-3 font-label text-xs font-semibold text-on-surface-variant">Ward / Dept</th>
+                    <th className="px-4 py-3 font-label text-xs font-semibold text-on-surface-variant">Assigned Role</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
-                  {Object.values(profiles).map((p) => (
-                    <tr key={p.role} className="hover:bg-surface-container-low">
-                      <td className="px-4 py-3 text-sm font-medium text-primary">{p.name}</td>
-                      <td className="px-4 py-3 text-sm text-on-surface-variant capitalize">
-                        {p.role.replace('_', ' ')}
+                  {managedUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-6 text-sm text-on-surface-variant text-center">
+                        No registered user profiles loaded yet.
                       </td>
-                      <td className="px-4 py-3 text-sm font-mono text-secondary">{p.email}</td>
-                      <td className="px-4 py-3 text-sm text-on-surface-variant">{p.wardOrDept}</td>
                     </tr>
-                  ))}
+                  ) : (
+                    managedUsers.map((p) => (
+                      <tr key={p.uid || p.email} className="hover:bg-surface-container-low">
+                        <td className="px-4 py-3 text-sm font-medium text-primary">{p.name}</td>
+                        <td className="px-4 py-3 text-sm font-mono text-secondary">{p.email}</td>
+                        <td className="px-4 py-3 text-sm text-on-surface-variant">{p.wardOrDept}</td>
+                        <td className="px-4 py-3">
+                          <select
+                            aria-label={`Assign role for ${p.name}`}
+                            value={p.role}
+                            onChange={(e) => {
+                              if (p.uid) {
+                                void updateUserRole(p.uid, e.target.value as UserRole);
+                              }
+                            }}
+                            className="civic-input civic-select py-1.5 px-2.5 text-xs font-semibold w-40"
+                          >
+                            <option value="citizen">Citizen</option>
+                            <option value="officer">Officer</option>
+                            <option value="field_worker">Field Worker</option>
+                            <option value="admin">Administrator</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

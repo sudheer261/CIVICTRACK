@@ -62,14 +62,9 @@ import type {
   UserRole,
 } from '../types/civic';
 
-const STORAGE_KEY = 'civictrack_app_state_v1';
+const STORAGE_KEY = 'civictrack_draft_state_v1';
 
-interface PersistedState {
-  role: UserRole;
-  profiles: Record<UserRole, UserProfile>;
-  complaints: Complaint[];
-  notifications: NotificationItem[];
-  activities: ActivityItem[];
+interface LocalDraftState {
   affectedByUser: string[];
   draftIssue: DraftIssue | null;
 }
@@ -90,6 +85,7 @@ interface CivicContextValue {
   role: UserRole;
   activeProfile: UserProfile;
   profiles: Record<UserRole, UserProfile>;
+  managedUsers: UserProfile[];
   complaints: Complaint[];
   notifications: NotificationItem[];
   activities: ActivityItem[];
@@ -115,11 +111,10 @@ interface CivicContextValue {
   setWorkerSection: (section: string) => void;
   signInWithGoogle: () => Promise<void>;
   seedSampleData: () => Promise<void>;
-  signInAsRole: (nextRole: UserRole, email?: string, fullName?: string) => void;
-  switchRoleProfile: (nextRole: UserRole) => void;
+  updateUserRole: (targetUid: string, nextRole: UserRole) => Promise<void>;
   logout: () => void;
   toggleAffected: (complaintId: string) => void;
-  createComplaint: (payload: NewComplaintPayload) => Complaint;
+  createComplaint: (payload: NewComplaintPayload) => Complaint | null;
   saveDraft: (draft: DraftIssue) => void;
   clearDraft: () => void;
   addComment: (complaintId: string, text: string) => void;
@@ -151,38 +146,30 @@ interface CivicContextValue {
 
 const CivicContext = createContext<CivicContextValue | null>(null);
 
-function loadPersisted(): PersistedState {
+const ROLE_DEFAULTS: Record<UserRole, { title: string; badgeText: string }> = {
+  citizen: { title: 'Citizen', badgeText: 'Verified Citizen · Google Account' },
+  officer: { title: 'Department Officer', badgeText: 'Department Officer · Assigned Account' },
+  field_worker: { title: 'Field Crew Member', badgeText: 'Field Worker · Assigned Account' },
+  admin: { title: 'City Administrator', badgeText: 'City Administrator · Full Access' },
+};
+
+function loadDraftState(): LocalDraftState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      if (parsed.complaints && parsed.notifications && parsed.profiles) {
-        return {
-          role: parsed.role ?? 'citizen',
-          profiles: parsed.profiles,
-          complaints: parsed.complaints,
-          notifications: parsed.notifications,
-          activities: parsed.activities ?? INITIAL_ACTIVITIES,
-          affectedByUser: parsed.affectedByUser ?? [],
-          draftIssue: parsed.draftIssue ?? null,
-        };
-      }
+      const parsed = JSON.parse(raw) as Partial<LocalDraftState>;
+      return {
+        affectedByUser: Array.isArray(parsed.affectedByUser) ? parsed.affectedByUser : [],
+        draftIssue: parsed.draftIssue ?? null,
+      };
     }
   } catch {
     // ignore storage errors
   }
-  return {
-    role: 'citizen',
-    profiles: DEFAULT_PROFILES,
-    complaints: INITIAL_COMPLAINTS,
-    notifications: INITIAL_NOTIFICATIONS,
-    activities: INITIAL_ACTIVITIES,
-    affectedByUser: [],
-    draftIssue: null,
-  };
+  return { affectedByUser: [], draftIssue: null };
 }
 
-function getDefaultDashboardForRole(role: UserRole): AppView {
+export function getDefaultDashboardForRole(role: UserRole): AppView {
   switch (role) {
     case 'admin':
       return 'admin-dashboard';
@@ -274,15 +261,16 @@ function buildComplaintFirestorePayload(
 }
 
 export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const initial = useMemo(() => loadPersisted(), []);
+  const initialDraft = useMemo(() => loadDraftState(), []);
   const [view, setView] = useState<AppView>('landing');
-  const [role, setRole] = useState<UserRole>(initial.role);
-  const [profiles, setProfiles] = useState<Record<UserRole, UserProfile>>(initial.profiles);
-  const [complaints, setComplaints] = useState<Complaint[]>(initial.complaints);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(initial.notifications);
-  const [activities, setActivities] = useState<ActivityItem[]>(initial.activities);
-  const [affectedByUser, setAffectedByUser] = useState<string[]>(initial.affectedByUser);
-  const [draftIssue, setDraftIssue] = useState<DraftIssue | null>(initial.draftIssue);
+  const [role, setRole] = useState<UserRole>('citizen');
+  const [profiles, setProfiles] = useState<Record<UserRole, UserProfile>>(DEFAULT_PROFILES);
+  const [managedUsers, setManagedUsers] = useState<UserProfile[]>([]);
+  const [complaints, setComplaints] = useState<Complaint[]>(INITIAL_COMPLAINTS);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const [activities, setActivities] = useState<ActivityItem[]>(INITIAL_ACTIVITIES);
+  const [affectedByUser, setAffectedByUser] = useState<string[]>(initialDraft.affectedByUser);
+  const [draftIssue, setDraftIssue] = useState<DraftIssue | null>(initialDraft.draftIssue);
   const [selectedComplaintId, setSelectedComplaintId] = useState<string>('CT-2026-0419');
   const [preselectedCategory, setPreselectedCategory] = useState<IssueCategory | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -302,47 +290,21 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const isCloudMode = Boolean(authUser);
   const autoPromptedSeedRef = useRef(false);
+  const currentViewRef = useRef<AppView>(view);
+  currentViewRef.current = view;
 
   if (fatalError) {
     throw fatalError;
   }
 
-  // Persist local preview state and drafts in localStorage
+  // Persist only draft & local UI preferences
   useEffect(() => {
-    if (isCloudMode) {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            role,
-            profiles,
-            complaints: initial.complaints,
-            notifications: initial.notifications,
-            activities: initial.activities,
-            affectedByUser,
-            draftIssue,
-          })
-        );
-      } catch {
-        // ignore quota errors
-      }
-      return;
-    }
     try {
-      const payload: PersistedState = {
-        role,
-        profiles,
-        complaints,
-        notifications,
-        activities,
-        affectedByUser,
-        draftIssue,
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ affectedByUser, draftIssue }));
     } catch {
       // ignore quota errors
     }
-  }, [isCloudMode, role, profiles, complaints, notifications, activities, affectedByUser, draftIssue, initial]);
+  }, [affectedByUser, draftIssue]);
 
   const showToast = (message: string, tone: ToastMessage['tone'] = 'success') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -356,14 +318,19 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  // Subscribe to Firebase Authentication state
+  // Subscribe to Firebase Authentication state & load authoritative role from Firestore
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
       setAuthUser(user);
       if (!user) {
         setIsAdminUser(false);
+        setRole('citizen');
+        setManagedUsers([]);
         setCloudComplaintIds([]);
         setCommentsByComplaintId({});
+        setComplaints(INITIAL_COMPLAINTS);
+        setNotifications([]);
+        setActivities(INITIAL_ACTIVITIES);
         setIsSeededInCloud(true);
         setAuthReady(true);
         return;
@@ -383,7 +350,8 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           }
         }
       }
-      setIsAdminUser(adminFlag);
+
+      let resolvedRole: UserRole = adminFlag ? 'admin' : 'citizen';
 
       // Load or create private user profile document under /users/{uid}
       try {
@@ -401,35 +369,40 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             : IMAGES.avatarCitizen;
 
         if (!snap.exists()) {
-          const assignedRole: UserRole = adminFlag ? 'admin' : 'citizen';
+          // Outside signups strictly start as 'citizen'. Only bootstrapped admin starts as 'admin'.
+          resolvedRole = bootstrappedAdmin ? 'admin' : 'citizen';
+          const defaults = ROLE_DEFAULTS[resolvedRole];
           const newProfile: Record<string, unknown> = stripUndefined({
             uid: sanitizeId(user.uid),
-            role: assignedRole,
+            role: resolvedRole,
             name: displayName,
-            title: adminFlag ? 'City Administrator' : 'Ward 4 Resident',
+            title: defaults.title,
             email: emailVal,
             phone: '',
             address: '',
-            wardOrDept: adminFlag ? 'Municipal Operations' : 'Ward 4',
+            wardOrDept: resolvedRole === 'admin' ? 'Municipal Operations' : 'Ward 4',
             avatar: avatarUrl,
-            badgeText: adminFlag
-              ? 'City Administrator · Verified Account'
-              : 'Verified Citizen · Google Account',
+            badgeText: defaults.badgeText,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
           if (user.emailVerified) {
             await setDoc(userRef, newProfile);
           }
-          setRole(assignedRole);
           setProfiles((prev) => ({
             ...prev,
-            [assignedRole]: {
-              ...prev[assignedRole],
+            [resolvedRole]: {
+              ...prev[resolvedRole],
+              uid: user.uid,
+              role: resolvedRole,
               name: displayName,
+              title: defaults.title,
               email: emailVal,
+              phone: '',
+              address: '',
+              wardOrDept: String(newProfile.wardOrDept),
               avatar: avatarUrl,
-              badgeText: String(newProfile.badgeText),
+              badgeText: defaults.badgeText,
             },
           }));
         } else {
@@ -437,22 +410,24 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const storedRole: UserRole =
             data.role && ['citizen', 'officer', 'field_worker', 'admin'].includes(data.role)
               ? data.role
-              : adminFlag
-              ? 'admin'
               : 'citizen';
-          setRole(storedRole);
+          resolvedRole = bootstrappedAdmin || adminFlag ? 'admin' : storedRole;
+          if (resolvedRole === 'admin') adminFlag = true;
+          const defaults = ROLE_DEFAULTS[resolvedRole];
           setProfiles((prev) => ({
             ...prev,
-            [storedRole]: {
-              ...prev[storedRole],
+            [resolvedRole]: {
+              ...prev[resolvedRole],
+              uid: user.uid,
+              role: resolvedRole,
               name: data.name || displayName,
-              title: data.title || prev[storedRole].title,
+              title: data.title || defaults.title,
               email: data.email || emailVal,
-              phone: data.phone ?? prev[storedRole].phone,
-              address: data.address ?? prev[storedRole].address,
-              wardOrDept: data.wardOrDept ?? prev[storedRole].wardOrDept,
+              phone: data.phone ?? '',
+              address: data.address ?? '',
+              wardOrDept: data.wardOrDept ?? prev[resolvedRole].wardOrDept,
               avatar: data.avatar || avatarUrl,
-              badgeText: data.badgeText || prev[storedRole].badgeText,
+              badgeText: data.badgeText || defaults.badgeText,
             },
           }));
         }
@@ -466,6 +441,13 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             setFatalError(structured instanceof Error ? structured : new Error(String(structured)));
           }
         }
+      }
+
+      setIsAdminUser(adminFlag);
+      setRole(resolvedRole);
+
+      if (currentViewRef.current === 'auth') {
+        setView(getDefaultDashboardForRole(resolvedRole));
       }
 
       // Check one-time seed sentinel for admins
@@ -483,6 +465,50 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
     return unsub;
   }, []);
+
+  // Live listener for admin user management (strictly admin only)
+  useEffect(() => {
+    if (!authReady || !authUser || !isAdminUser) {
+      setManagedUsers([]);
+      return;
+    }
+    const usersPath = 'users';
+    const usersQuery = query(collection(db, usersPath), limit(50));
+    const unsub = onSnapshot(
+      usersQuery,
+      (snapshot) => {
+        const rows: UserProfile[] = [];
+        snapshot.forEach((d) => {
+          const data = d.data() as Record<string, unknown>;
+          const userRole = (data.role as UserRole) ?? 'citizen';
+          rows.push({
+            uid: String(data.uid ?? d.id),
+            role: ['citizen', 'officer', 'field_worker', 'admin'].includes(userRole)
+              ? userRole
+              : 'citizen',
+            name: String(data.name ?? 'User'),
+            title: String(data.title ?? ROLE_DEFAULTS[userRole]?.title ?? 'Citizen'),
+            email: String(data.email ?? ''),
+            phone: String(data.phone ?? ''),
+            address: String(data.address ?? ''),
+            wardOrDept: String(data.wardOrDept ?? 'Ward 4'),
+            avatar: typeof data.avatar === 'string' && data.avatar ? data.avatar : IMAGES.avatarCitizen,
+            badgeText: String(data.badgeText ?? ROLE_DEFAULTS[userRole]?.badgeText ?? ''),
+          });
+        });
+        rows.sort((a, b) => a.name.localeCompare(b.name));
+        setManagedUsers(rows);
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.LIST, usersPath);
+        } catch (structured) {
+          setFatalError(structured instanceof Error ? structured : new Error(String(structured)));
+        }
+      }
+    );
+    return unsub;
+  }, [authReady, authUser, isAdminUser]);
 
   // Bounded live listeners for complaints, notifications, and activities
   useEffect(() => {
@@ -702,13 +728,8 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const signInWithGoogle = async () => {
     try {
       const cred = await signInWithPopup(auth, googleProvider);
-      const isAdmin =
-        cred.user.emailVerified &&
-        cred.user.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
-      const target = getDefaultDashboardForRole(isAdmin ? 'admin' : 'citizen');
-      navigate(target);
       showToast(
-        `Signed in with Google as ${cred.user.displayName || cred.user.email}`,
+        `Signed in as ${cred.user.displayName || cred.user.email}. Opening your account...`,
         'success'
       );
     } catch (error) {
@@ -720,6 +741,35 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         error instanceof Error ? error.message : 'Google sign-in could not be completed.',
         'error'
       );
+    }
+  };
+
+  const updateUserRole = async (targetUid: string, nextRole: UserRole) => {
+    if (!authUser || !isAdminUser) {
+      showToast('Only administrators can change user roles.', 'warning');
+      return;
+    }
+    const target = managedUsers.find((u) => u.uid === targetUid);
+    if (!target) return;
+    if (target.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase() && nextRole !== 'admin') {
+      showToast('The primary administrator account cannot be downgraded.', 'warning');
+      return;
+    }
+    const defaults = ROLE_DEFAULTS[nextRole];
+    try {
+      await updateDoc(doc(db, 'users', sanitizeId(targetUid)), {
+        role: nextRole,
+        title: defaults.title,
+        badgeText: defaults.badgeText,
+        updatedAt: serverTimestamp(),
+      });
+      showToast(`Updated ${target.name} to ${nextRole.replace('_', ' ')}.`, 'success');
+    } catch (error) {
+      if (isPermissionDeniedError(error)) {
+        showToast('Permission denied while updating user role.', 'error');
+      } else {
+        handleFirestoreError(error, OperationType.UPDATE, `users/${targetUid}`);
+      }
     }
   };
 
@@ -816,33 +866,6 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  const signInAsRole = (nextRole: UserRole, email?: string, fullName?: string) => {
-    setRole(nextRole);
-    if (!isCloudMode && (fullName || email)) {
-      setProfiles((prev) => ({
-        ...prev,
-        [nextRole]: {
-          ...prev[nextRole],
-          ...(fullName ? { name: fullName } : {}),
-          ...(email ? { email } : {}),
-        },
-      }));
-    }
-    const target = getDefaultDashboardForRole(nextRole);
-    navigate(target);
-    showToast(
-      isCloudMode
-        ? `Switched workspace view to ${nextRole.replace('_', ' ')}`
-        : `Previewing as ${fullName || profiles[nextRole].name} (local preview)`,
-      'info'
-    );
-  };
-
-  const switchRoleProfile = (nextRole: UserRole) => {
-    setRole(nextRole);
-    showToast(`Switched active workspace view to ${nextRole.replace('_', ' ')}`, 'info');
-  };
-
   const logout = () => {
     if (authUser) {
       void firebaseSignOut(auth);
@@ -851,21 +874,45 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast('Signed out of CivicTrack portal.', 'info');
   };
 
-  const requireAdminForCloudWorkflow = (): boolean => {
-    if (isCloudMode && !isAdminUser) {
-      showToast('Administrator privileges are required to update this workflow in Firestore.', 'warning');
+  const requireSignedIn = (): boolean => {
+    if (!authUser) {
+      showToast('Please sign in with Google to continue.', 'warning');
+      navigate('auth');
+      return false;
+    }
+    return true;
+  };
+
+  const requireAdmin = (): boolean => {
+    if (!requireSignedIn()) return false;
+    if (!isAdminUser) {
+      showToast('Administrator privileges are required for this action.', 'warning');
+      return false;
+    }
+    return true;
+  };
+
+  const requireOfficerOrAdmin = (): boolean => {
+    if (!requireSignedIn()) return false;
+    if (!isAdminUser && role !== 'officer') {
+      showToast('Officer or Administrator access is required to dispatch crews.', 'warning');
+      return false;
+    }
+    return true;
+  };
+
+  const requireWorkerOrAdmin = (): boolean => {
+    if (!requireSignedIn()) return false;
+    if (!isAdminUser && role !== 'field_worker') {
+      showToast('Field Worker or Administrator access is required to update task progress.', 'warning');
       return false;
     }
     return true;
   };
 
   const addNotification = (item: Omit<NotificationItem, 'id' | 'read'>) => {
+    if (!authUser) return;
     const id = `notif-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
-    const next: NotificationItem = { ...item, id, read: false };
-    if (!isCloudMode || !authUser) {
-      setNotifications((prev) => [next, ...prev]);
-      return;
-    }
     const payload = stripUndefined({
       id: sanitizeId(id),
       ownerId: sanitizeId(authUser.uid),
@@ -890,12 +937,8 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     complaintId?: string,
     type: ActivityItem['type'] = 'submitted'
   ) => {
+    if (!authUser) return;
     const id = `act-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
-    const next: ActivityItem = { id, actor, action, complaintId, timestamp: 'Just now', type };
-    if (!isCloudMode || !authUser) {
-      setActivities((prev) => [next, ...prev.slice(0, 7)]);
-      return;
-    }
     const payload = stripUndefined({
       id: sanitizeId(id),
       ownerId: sanitizeId(authUser.uid),
@@ -915,58 +958,43 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const toggleAffected = (complaintId: string) => {
+    if (!requireSignedIn() || !authUser) return;
     const target = mergedComplaints.find((c) => c.id === complaintId);
     if (!target) return;
     const already = affectedByUser.includes(complaintId);
     const nextCount = Math.max(0, target.affectedCount + (already ? -1 : 1));
     if (nextCount === target.affectedCount) return;
 
-    if (isCloudMode && authUser) {
-      if (target.status === 'Closed' || target.status === 'Rejected') {
-        if (!isAdminUser) {
-          showToast('Closed or rejected complaints cannot be modified.', 'warning');
-          return;
-        }
-      }
-      setAffectedByUser((prev) =>
-        already ? prev.filter((id) => id !== complaintId) : [...prev, complaintId]
-      );
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
-        affectedCount: nextCount,
-        updatedAt: serverTimestamp(),
-      }).catch((error) => {
-        setAffectedByUser((prev) =>
-          already ? [...prev, complaintId] : prev.filter((id) => id !== complaintId)
-        );
-        if (isPermissionDeniedError(error)) {
-          showToast('Could not update upvote due to permission restrictions.', 'warning');
-        } else {
-          handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
-        }
-      });
-      showToast(
-        already ? `Removed your upvote from ${complaintId}.` : `Marked yourself also affected on ${complaintId}.`,
-        'info'
-      );
+    if ((target.status === 'Closed' || target.status === 'Rejected') && !isAdminUser) {
+      showToast('Closed or rejected complaints cannot be modified.', 'warning');
       return;
     }
 
     setAffectedByUser((prev) =>
       already ? prev.filter((id) => id !== complaintId) : [...prev, complaintId]
     );
-    setComplaints((prev) =>
-      prev.map((c) => (c.id === complaintId ? { ...c, affectedCount: nextCount } : c))
-    );
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
+      affectedCount: nextCount,
+      updatedAt: serverTimestamp(),
+    }).catch((error) => {
+      setAffectedByUser((prev) =>
+        already ? [...prev, complaintId] : prev.filter((id) => id !== complaintId)
+      );
+      if (isPermissionDeniedError(error)) {
+        showToast('Could not update upvote due to permission restrictions.', 'warning');
+      } else {
+        handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
+      }
+    });
     showToast(
       already ? `Removed your upvote from ${complaintId}.` : `Marked yourself also affected on ${complaintId}.`,
       'info'
     );
   };
 
-  const createComplaint = (payload: NewComplaintPayload): Complaint => {
-    const uniqueSuffix = isCloudMode
-      ? String(Date.now()).slice(-6)
-      : String(423 + complaints.length - INITIAL_COMPLAINTS.length).padStart(4, '0');
+  const createComplaint = (payload: NewComplaintPayload): Complaint | null => {
+    if (!requireSignedIn() || !authUser) return null;
+    const uniqueSuffix = String(Date.now()).slice(-6);
     const newId = `CT-2026-${uniqueSuffix}`;
     const today = formatNowDate();
     const nowTime = formatNowTime();
@@ -990,7 +1018,7 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const newComplaint: Complaint = {
       id: newId,
-      ownerId: authUser?.uid,
+      ownerId: authUser.uid,
       isPublic: true,
       title: clampText(payload.title, LIMITS.title),
       category: payload.category,
@@ -999,7 +1027,7 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ward: 'Ward 4',
       distance: '180m away',
       citizenName: clampText(activeCitizen.name, LIMITS.name, 'Resident'),
-      citizenEmail: isCloudMode ? '' : activeCitizen.email,
+      citizenEmail: '',
       priority: payload.priority,
       status: 'Pending',
       dateReported: today,
@@ -1030,40 +1058,27 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setDraftIssue(null);
     setSelectedComplaintId(newId);
 
-    if (isCloudMode && authUser) {
-      const firestoreData = buildComplaintFirestorePayload(newComplaint, authUser.uid, true);
-      void setDoc(doc(db, 'complaints', sanitizeId(newId)), firestoreData)
-        .then(() => {
-          addNotification({
-            title: `Report Submitted • ${newId}`,
-            complaintId: newId,
-            message: `Your report "${newComplaint.title}" has been submitted for verification.`,
-            timestamp: 'Just now',
-            type: 'verified',
-          });
-          addActivity(activeCitizen.name, `submitted new report ${newId}.`, newId, 'submitted');
-          showToast(`Complaint ${newId} saved to Cloud Firestore.`);
-        })
-        .catch((error) => {
-          if (isPermissionDeniedError(error)) {
-            showToast('Verified Google account required to submit reports.', 'error');
-          } else {
-            handleFirestoreError(error, OperationType.CREATE, `complaints/${newId}`);
-          }
+    const firestoreData = buildComplaintFirestorePayload(newComplaint, authUser.uid, true);
+    void setDoc(doc(db, 'complaints', sanitizeId(newId)), firestoreData)
+      .then(() => {
+        addNotification({
+          title: `Report Submitted • ${newId}`,
+          complaintId: newId,
+          message: `Your report "${newComplaint.title}" has been submitted for verification.`,
+          timestamp: 'Just now',
+          type: 'verified',
         });
-      return newComplaint;
-    }
+        addActivity(activeCitizen.name, `submitted new report ${newId}.`, newId, 'submitted');
+        showToast(`Complaint ${newId} saved to Cloud Firestore.`);
+      })
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Verified Google account required to submit reports.', 'error');
+        } else {
+          handleFirestoreError(error, OperationType.CREATE, `complaints/${newId}`);
+        }
+      });
 
-    setComplaints((prev) => [newComplaint, ...prev]);
-    addNotification({
-      title: `Report Submitted • ${newId}`,
-      complaintId: newId,
-      message: `Your report "${payload.title}" has been submitted for verification.`,
-      timestamp: 'Just now',
-      type: 'verified',
-    });
-    addActivity(activeCitizen.name, `submitted new report ${newId}.`, newId, 'submitted');
-    showToast(`Complaint ${newId} submitted (local preview).`);
     return newComplaint;
   };
 
@@ -1075,60 +1090,43 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const clearDraft = () => setDraftIssue(null);
 
   const addComment = (complaintId: string, text: string) => {
+    if (!requireSignedIn() || !authUser) return;
     const trimmed = clampText(text, LIMITS.commentText);
     if (!trimmed) return;
     const actor = profiles[role];
     const commentId = `c-${Date.now()}`;
     const stamp = `${formatNowDate()}, ${formatNowTime()}`;
+    const path = `complaints/${sanitizeId(complaintId)}/comments/${commentId}`;
 
-    if (isCloudMode && authUser) {
-      const path = `complaints/${sanitizeId(complaintId)}/comments/${commentId}`;
-      void setDoc(doc(db, path), {
-        id: commentId,
-        ownerId: sanitizeId(authUser.uid),
-        author: clampText(actor.name, LIMITS.name, 'Resident'),
-        role: clampText(actor.title, LIMITS.roleLabel, 'Citizen'),
-        timestamp: clampText(stamp, LIMITS.timestamp),
-        text: trimmed,
-        createdAt: serverTimestamp(),
-      })
-        .then(() => showToast('Comment posted.'))
-        .catch((error) => {
-          if (isPermissionDeniedError(error)) {
-            showToast('Permission denied while posting comment.', 'warning');
-          } else {
-            handleFirestoreError(error, OperationType.CREATE, path);
-          }
-        });
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id === complaintId
-          ? {
-              ...c,
-              dateUpdated: formatNowDate(),
-              comments: [
-                ...c.comments,
-                {
-                  id: commentId,
-                  author: actor.name,
-                  role: actor.title,
-                  timestamp: stamp,
-                  text: trimmed,
-                },
-              ],
-            }
-          : c
-      )
-    );
-    showToast('Comment posted.');
+    void setDoc(doc(db, path), {
+      id: commentId,
+      ownerId: sanitizeId(authUser.uid),
+      author: clampText(actor.name, LIMITS.name, 'Resident'),
+      role: clampText(actor.title, LIMITS.roleLabel, 'Citizen'),
+      timestamp: clampText(stamp, LIMITS.timestamp),
+      text: trimmed,
+      createdAt: serverTimestamp(),
+    })
+      .then(() => showToast('Comment posted.'))
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while posting comment.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.CREATE, path);
+        }
+      });
   };
 
   const submitRating = (complaintId: string, rating: number, note?: string) => {
+    if (!requireSignedIn() || !authUser) return;
     const target = mergedComplaints.find((c) => c.id === complaintId);
     if (!target) return;
+    const isOwner = target.ownerId === authUser.uid;
+    if (!isAdminUser && (!isOwner || target.status !== 'Resolved')) {
+      showToast('Only the reporter of a resolved complaint (or an admin) can submit a final rating.', 'warning');
+      return;
+    }
+
     const stamp = `${formatNowDate()}, ${formatNowTime()}`;
     const nextTimeline = sanitizeTimeline(
       target.timeline.map((step) =>
@@ -1138,53 +1136,35 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       )
     );
     const safeRating = clampNumber(rating, 1, 5);
-
-    if (isCloudMode && authUser) {
-      const isOwner = target.ownerId === authUser.uid;
-      if (!isAdminUser && (!isOwner || target.status !== 'Resolved')) {
-        showToast('Only the reporter of a resolved complaint (or an admin) can submit a final rating.', 'warning');
-        return;
-      }
-      const patch = stripUndefined({
-        status: 'Closed' as ComplaintStatus,
-        rating: safeRating,
-        ratingComment: note ? clampText(note, LIMITS.ratingComment) : undefined,
-        dateUpdated: formatNowDate(),
-        timeline: nextTimeline,
-        updatedAt: serverTimestamp(),
+    const patch = stripUndefined({
+      status: 'Closed' as ComplaintStatus,
+      rating: safeRating,
+      ratingComment: note ? clampText(note, LIMITS.ratingComment) : undefined,
+      dateUpdated: formatNowDate(),
+      timeline: nextTimeline,
+      updatedAt: serverTimestamp(),
+    });
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), patch)
+      .then(() => showToast(`Thank you! ${safeRating}-star feedback submitted for ${complaintId}.`))
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while saving rating.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
+        }
       });
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), patch)
-        .then(() => showToast(`Thank you! ${safeRating}-star feedback submitted for ${complaintId}.`))
-        .catch((error) => {
-          if (isPermissionDeniedError(error)) {
-            showToast('Permission denied while saving rating.', 'warning');
-          } else {
-            handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
-          }
-        });
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id !== complaintId
-          ? c
-          : {
-              ...c,
-              status: 'Closed' as ComplaintStatus,
-              rating: safeRating,
-              ratingComment: note,
-              dateUpdated: formatNowDate(),
-              timeline: nextTimeline,
-            }
-      )
-    );
-    showToast(`Thank you! ${safeRating}-star feedback submitted for ${complaintId}.`);
   };
 
   const reopenComplaint = (complaintId: string) => {
+    if (!requireSignedIn() || !authUser) return;
     const target = mergedComplaints.find((c) => c.id === complaintId);
     if (!target) return;
+    const isOwner = target.ownerId === authUser.uid;
+    if (!isAdminUser && (!isOwner || target.status !== 'Resolved')) {
+      showToast('Only the reporter of a resolved complaint (or an admin) can reopen it.', 'warning');
+      return;
+    }
+
     const stamp = `${formatNowDate()}, ${formatNowTime()}`;
     const nextTimeline = sanitizeTimeline(
       target.timeline.map((step) => {
@@ -1197,63 +1177,33 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return step;
       })
     );
+    const nextStatus: ComplaintStatus = isAdminUser ? 'In Progress' : 'Pending';
+    const nextProgress = isAdminUser ? 65 : 0;
 
-    if (isCloudMode && authUser) {
-      const isOwner = target.ownerId === authUser.uid;
-      if (!isAdminUser && (!isOwner || target.status !== 'Resolved')) {
-        showToast('Only the reporter of a resolved complaint (or an admin) can reopen it.', 'warning');
-        return;
-      }
-      const nextStatus: ComplaintStatus = isAdminUser ? 'In Progress' : 'Pending';
-      const nextProgress = isAdminUser ? 65 : 0;
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
-        status: nextStatus,
-        progress: nextProgress,
-        dateUpdated: formatNowDate(),
-        timeline: nextTimeline,
-        updatedAt: serverTimestamp(),
-      })
-        .then(() => {
-          addNotification({
-            title: `Complaint Reopened • ${complaintId}`,
-            complaintId,
-            message: `${profiles[role].name} reopened ${complaintId} for follow-up inspection.`,
-            timestamp: 'Just now',
-            type: 'overdue',
-          });
-          showToast(`Complaint ${complaintId} reopened for review.`, 'warning');
-        })
-        .catch((error) => {
-          if (isPermissionDeniedError(error)) {
-            showToast('Permission denied while reopening complaint.', 'warning');
-          } else {
-            handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
-          }
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
+      status: nextStatus,
+      progress: nextProgress,
+      dateUpdated: formatNowDate(),
+      timeline: nextTimeline,
+      updatedAt: serverTimestamp(),
+    })
+      .then(() => {
+        addNotification({
+          title: `Complaint Reopened • ${complaintId}`,
+          complaintId,
+          message: `${profiles[role].name} reopened ${complaintId} for follow-up inspection.`,
+          timestamp: 'Just now',
+          type: 'overdue',
         });
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id !== complaintId
-          ? c
-          : {
-              ...c,
-              status: 'In Progress' as ComplaintStatus,
-              progress: 65,
-              dateUpdated: formatNowDate(),
-              timeline: nextTimeline,
-            }
-      )
-    );
-    addNotification({
-      title: `Complaint Reopened • ${complaintId}`,
-      complaintId,
-      message: `${profiles[role].name} reopened ${complaintId} for follow-up inspection.`,
-      timestamp: 'Just now',
-      type: 'overdue',
-    });
-    showToast(`Complaint ${complaintId} reopened for review.`, 'warning');
+        showToast(`Complaint ${complaintId} reopened for review.`, 'warning');
+      })
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while reopening complaint.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
+        }
+      });
   };
 
   const verifyAndAssignComplaint = (
@@ -1262,7 +1212,7 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     officer: string,
     deadline: string
   ) => {
-    if (!requireAdminForCloudWorkflow()) return;
+    if (!requireAdmin()) return;
     const target = mergedComplaints.find((c) => c.id === complaintId);
     if (!target) return;
     const stamp = `${formatNowDate()}, ${formatNowTime()}`;
@@ -1279,83 +1229,42 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       )
     );
 
-    if (isCloudMode) {
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
-        status: 'Assigned' as ComplaintStatus,
-        department: clampText(department, LIMITS.wardOrDept),
-        assignedOfficer: clampText(officer, LIMITS.name),
-        deadline: clampText(deadline, LIMITS.deadline),
-        progress: Math.max(target.progress, 40),
-        overdueBy: deleteField(),
-        dateUpdated: formatNowDate(),
-        timeline: nextTimeline,
-        updatedAt: serverTimestamp(),
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
+      status: 'Assigned' as ComplaintStatus,
+      department: clampText(department, LIMITS.wardOrDept),
+      assignedOfficer: clampText(officer, LIMITS.name),
+      deadline: clampText(deadline, LIMITS.deadline),
+      progress: Math.max(target.progress, 40),
+      overdueBy: deleteField(),
+      dateUpdated: formatNowDate(),
+      timeline: nextTimeline,
+      updatedAt: serverTimestamp(),
+    })
+      .then(() => {
+        addNotification({
+          title: `Verified & Assigned • ${complaintId}`,
+          complaintId,
+          message: `Routed to ${department} (${officer}).`,
+          timestamp: 'Just now',
+          type: 'assigned',
+        });
+        addActivity(officer, `was assigned report ${complaintId} (${department}).`, complaintId, 'assigned');
+        showToast(`${complaintId} verified and dispatched to ${officer}.`);
       })
-        .then(() => {
-          addNotification({
-            title: `Verified & Assigned • ${complaintId}`,
-            complaintId,
-            message: `Routed to ${department} (${officer}).`,
-            timestamp: 'Just now',
-            type: 'assigned',
-          });
-          addActivity(officer, `was assigned report ${complaintId} (${department}).`, complaintId, 'assigned');
-          showToast(`${complaintId} verified and dispatched to ${officer}.`);
-        })
-        .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id !== complaintId
-          ? c
-          : {
-              ...c,
-              status: 'Assigned' as ComplaintStatus,
-              department,
-              assignedOfficer: officer,
-              deadline,
-              progress: Math.max(c.progress, 40),
-              overdueBy: undefined,
-              dateUpdated: formatNowDate(),
-              timeline: nextTimeline,
-            }
-      )
-    );
-    addNotification({
-      title: `Verified & Assigned • ${complaintId}`,
-      complaintId,
-      message: `Routed to ${department} (${officer}).`,
-      timestamp: 'Just now',
-      type: 'assigned',
-    });
-    addActivity(officer, `was assigned report ${complaintId} (${department}).`, complaintId, 'assigned');
-    showToast(`${complaintId} verified and dispatched to ${officer}.`);
+      .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
   };
 
   const rejectComplaint = (complaintId: string) => {
-    if (!requireAdminForCloudWorkflow()) return;
-    if (isCloudMode) {
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
-        status: 'Rejected' as ComplaintStatus,
-        progress: 0,
-        overdueBy: deleteField(),
-        dateUpdated: formatNowDate(),
-        updatedAt: serverTimestamp(),
-      })
-        .then(() => showToast(`Complaint ${complaintId} marked as Rejected.`, 'warning'))
-        .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
-      return;
-    }
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id === complaintId
-          ? { ...c, status: 'Rejected' as ComplaintStatus, progress: 0, overdueBy: undefined, dateUpdated: formatNowDate() }
-          : c
-      )
-    );
-    showToast(`Complaint ${complaintId} marked as Rejected.`, 'warning');
+    if (!requireAdmin()) return;
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
+      status: 'Rejected' as ComplaintStatus,
+      progress: 0,
+      overdueBy: deleteField(),
+      dateUpdated: formatNowDate(),
+      updatedAt: serverTimestamp(),
+    })
+      .then(() => showToast(`Complaint ${complaintId} marked as Rejected.`, 'warning'))
+      .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
   };
 
   const dispatchWorker = (
@@ -1364,7 +1273,7 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     deadline: string,
     instructions: string
   ) => {
-    if (!requireAdminForCloudWorkflow()) return;
+    if (!requireOfficerOrAdmin()) return;
     const target = mergedComplaints.find((c) => c.id === complaintId);
     if (!target) return;
     const stamp = `${formatNowDate()}, ${formatNowTime()}`;
@@ -1374,61 +1283,38 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       )
     );
 
-    if (isCloudMode) {
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
-        status: 'Assigned' as ComplaintStatus,
-        assignedWorker: clampText(worker, LIMITS.title),
-        deadline: clampText(deadline, LIMITS.deadline),
-        instructions: clampText(instructions, LIMITS.instructions),
-        progress: Math.max(target.progress, 45),
-        dateUpdated: formatNowDate(),
-        timeline: nextTimeline,
-        updatedAt: serverTimestamp(),
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
+      status: 'Assigned' as ComplaintStatus,
+      assignedWorker: clampText(worker, LIMITS.title),
+      deadline: clampText(deadline, LIMITS.deadline),
+      instructions: clampText(instructions, LIMITS.instructions),
+      progress: Math.max(target.progress, 45),
+      dateUpdated: formatNowDate(),
+      timeline: nextTimeline,
+      updatedAt: serverTimestamp(),
+    })
+      .then(() => {
+        addNotification({
+          title: `New Task Assignment • ${complaintId}`,
+          complaintId,
+          message: `${profiles[role].name} assigned ${complaintId} to ${worker}.`,
+          timestamp: 'Just now',
+          type: 'assigned',
+        });
+        addActivity(profiles[role].name, `dispatched ${complaintId} to ${worker.split('—')[0].trim()}.`, complaintId, 'assigned');
+        showToast(`Dispatched ${worker.split('—')[0].trim()} to ${complaintId}.`);
       })
-        .then(() => {
-          addNotification({
-            title: `New Task Assignment • ${complaintId}`,
-            complaintId,
-            message: `${profiles.officer.name} assigned ${complaintId} to ${worker}.`,
-            timestamp: 'Just now',
-            type: 'assigned',
-          });
-          addActivity(`Officer ${profiles.officer.name}`, `dispatched ${complaintId} to ${worker.split('—')[0].trim()}.`, complaintId, 'assigned');
-          showToast(`Dispatched ${worker.split('—')[0].trim()} to ${complaintId}.`);
-        })
-        .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id !== complaintId
-          ? c
-          : {
-              ...c,
-              status: 'Assigned' as ComplaintStatus,
-              assignedWorker: worker,
-              deadline,
-              instructions,
-              progress: Math.max(c.progress, 45),
-              dateUpdated: formatNowDate(),
-              timeline: nextTimeline,
-            }
-      )
-    );
-    addNotification({
-      title: `New Task Assignment • ${complaintId}`,
-      complaintId,
-      message: `${profiles.officer.name} assigned ${complaintId} to ${worker}.`,
-      timestamp: 'Just now',
-      type: 'assigned',
-    });
-    addActivity(`Officer ${profiles.officer.name}`, `dispatched ${complaintId} to ${worker.split('—')[0].trim()}.`, complaintId, 'assigned');
-    showToast(`Dispatched ${worker.split('—')[0].trim()} to ${complaintId}.`);
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while dispatching crew.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
+        }
+      });
   };
 
   const acceptTask = (complaintId: string) => {
-    if (!requireAdminForCloudWorkflow()) return;
+    if (!requireWorkerOrAdmin()) return;
     const target = mergedComplaints.find((c) => c.id === complaintId);
     if (!target) return;
     const stamp = `${formatNowDate()}, ${formatNowTime()}`;
@@ -1438,37 +1324,25 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       )
     );
 
-    if (isCloudMode) {
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
-        status: 'In Progress' as ComplaintStatus,
-        progress: Math.max(target.progress, 55),
-        dateUpdated: formatNowDate(),
-        timeline: nextTimeline,
-        updatedAt: serverTimestamp(),
-      })
-        .then(() => showToast(`Accepted task ${complaintId}. Status set to In Progress.`))
-        .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id !== complaintId
-          ? c
-          : {
-              ...c,
-              status: 'In Progress' as ComplaintStatus,
-              progress: Math.max(c.progress, 55),
-              dateUpdated: formatNowDate(),
-              timeline: nextTimeline,
-            }
-      )
-    );
-    showToast(`Accepted task ${complaintId}. Status set to In Progress.`);
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
+      status: 'In Progress' as ComplaintStatus,
+      progress: Math.max(target.progress, 55),
+      dateUpdated: formatNowDate(),
+      timeline: nextTimeline,
+      updatedAt: serverTimestamp(),
+    })
+      .then(() => showToast(`Accepted task ${complaintId}. Status set to In Progress.`))
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while accepting task.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
+        }
+      });
   };
 
   const updateTaskProgress = (complaintId: string, progress: number, note: string) => {
-    if (!requireAdminForCloudWorkflow()) return;
+    if (!requireWorkerOrAdmin()) return;
     const target = mergedComplaints.find((c) => c.id === complaintId);
     if (!target) return;
     const safeProgress = clampNumber(progress, 0, 100);
@@ -1479,86 +1353,52 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       )
     );
 
-    if (isCloudMode && authUser) {
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
-        status: safeProgress >= 100 ? ('Resolved' as ComplaintStatus) : ('In Progress' as ComplaintStatus),
-        progress: safeProgress,
-        dateUpdated: formatNowDate(),
-        timeline: nextTimeline,
-        updatedAt: serverTimestamp(),
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
+      status: safeProgress >= 100 ? ('Resolved' as ComplaintStatus) : ('In Progress' as ComplaintStatus),
+      progress: safeProgress,
+      dateUpdated: formatNowDate(),
+      timeline: nextTimeline,
+      updatedAt: serverTimestamp(),
+    })
+      .then(() => {
+        if (note.trim()) {
+          addComment(complaintId, `[Progress ${safeProgress}%] ${note.trim()}`);
+        }
+        showToast(`Updated ${complaintId} progress to ${safeProgress}%.`);
       })
-        .then(() => {
-          if (note.trim()) {
-            addComment(complaintId, `[Progress ${safeProgress}%] ${note.trim()}`);
-          }
-          showToast(`Updated ${complaintId} progress to ${safeProgress}%.`);
-        })
-        .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) => {
-        if (c.id !== complaintId) return c;
-        const nextComments = note.trim()
-          ? [
-              ...c.comments,
-              {
-                id: `c-${Date.now()}`,
-                author: profiles.field_worker.name,
-                role: 'Field Worker',
-                timestamp: stamp,
-                text: `[Progress ${safeProgress}%] ${note.trim()}`,
-              },
-            ]
-          : c.comments;
-        return {
-          ...c,
-          status: safeProgress >= 100 ? ('Resolved' as ComplaintStatus) : ('In Progress' as ComplaintStatus),
-          progress: safeProgress,
-          comments: nextComments,
-          dateUpdated: formatNowDate(),
-          timeline: nextTimeline,
-        };
-      })
-    );
-    showToast(`Updated ${complaintId} progress to ${safeProgress}%.`);
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while updating task progress.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
+        }
+      });
   };
 
   const uploadTaskPhoto = (complaintId: string, kind: 'before' | 'after', dataUrl: string) => {
-    if (!requireAdminForCloudWorkflow()) return;
+    if (!requireWorkerOrAdmin()) return;
     if (!isValidPhotoUrlOrDataUrl(dataUrl, LIMITS.photo)) {
       showToast('Compressed image exceeds storage limit. Please pick a smaller image.', 'warning');
       return;
     }
 
-    if (isCloudMode) {
-      const patch =
-        kind === 'before'
-          ? { beforePhoto: dataUrl, dateUpdated: formatNowDate(), updatedAt: serverTimestamp() }
-          : { afterPhoto: dataUrl, dateUpdated: formatNowDate(), updatedAt: serverTimestamp() };
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), patch)
-        .then(() => showToast(`Uploaded ${kind} repair photo for ${complaintId}.`))
-        .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id === complaintId
-          ? {
-              ...c,
-              ...(kind === 'before' ? { beforePhoto: dataUrl } : { afterPhoto: dataUrl }),
-              dateUpdated: formatNowDate(),
-            }
-          : c
-      )
-    );
-    showToast(`Uploaded ${kind} repair photo for ${complaintId}.`);
+    const patch =
+      kind === 'before'
+        ? { beforePhoto: dataUrl, dateUpdated: formatNowDate(), updatedAt: serverTimestamp() }
+        : { afterPhoto: dataUrl, dateUpdated: formatNowDate(), updatedAt: serverTimestamp() };
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), patch)
+      .then(() => showToast(`Uploaded ${kind} repair photo for ${complaintId}.`))
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while uploading photo.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
+        }
+      });
   };
 
   const completeTask = (complaintId: string) => {
-    if (!requireAdminForCloudWorkflow()) return;
+    if (!requireWorkerOrAdmin()) return;
     const target = mergedComplaints.find((c) => c.id === complaintId);
     if (!target) return;
     const stamp = `${formatNowDate()}, ${formatNowTime()}`;
@@ -1568,122 +1408,89 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       )
     );
 
-    if (isCloudMode) {
-      void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
-        status: 'Resolved' as ComplaintStatus,
-        progress: 100,
-        afterPhoto: target.afterPhoto || IMAGES.potholeAfter,
-        overdueBy: deleteField(),
-        dateUpdated: formatNowDate(),
-        timeline: nextTimeline,
-        updatedAt: serverTimestamp(),
+    void updateDoc(doc(db, 'complaints', sanitizeId(complaintId)), {
+      status: 'Resolved' as ComplaintStatus,
+      progress: 100,
+      afterPhoto: target.afterPhoto || IMAGES.potholeAfter,
+      overdueBy: deleteField(),
+      dateUpdated: formatNowDate(),
+      timeline: nextTimeline,
+      updatedAt: serverTimestamp(),
+    })
+      .then(() => {
+        addNotification({
+          title: `Resolution Notification • ${complaintId}`,
+          complaintId,
+          message: `${profiles[role].name} marked ${complaintId} as Resolved with completion verification.`,
+          timestamp: 'Just now',
+          type: 'resolved',
+        });
+        addActivity(profiles[role].name, `marked ${complaintId} as Resolved.`, complaintId, 'resolved');
+        showToast(`${complaintId} marked as Resolved!`);
       })
-        .then(() => {
-          addNotification({
-            title: `Resolution Notification • ${complaintId}`,
-            complaintId,
-            message: `${profiles.field_worker.name} marked ${complaintId} as Resolved with completion verification.`,
-            timestamp: 'Just now',
-            type: 'resolved',
-          });
-          addActivity('Field Crew #2', `marked ${complaintId} as Resolved.`, complaintId, 'resolved');
-          showToast(`${complaintId} marked as Resolved!`);
-        })
-        .catch((error) => handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`));
-      return;
-    }
-
-    setComplaints((prev) =>
-      prev.map((c) =>
-        c.id !== complaintId
-          ? c
-          : {
-              ...c,
-              status: 'Resolved' as ComplaintStatus,
-              progress: 100,
-              afterPhoto: c.afterPhoto || IMAGES.potholeAfter,
-              overdueBy: undefined,
-              dateUpdated: formatNowDate(),
-              timeline: nextTimeline,
-            }
-      )
-    );
-    addNotification({
-      title: `Resolution Notification • ${complaintId}`,
-      complaintId,
-      message: `${profiles.field_worker.name} marked ${complaintId} as Resolved with completion verification.`,
-      timestamp: 'Just now',
-      type: 'resolved',
-    });
-    addActivity('Field Crew #2', `marked ${complaintId} as Resolved.`, complaintId, 'resolved');
-    showToast(`${complaintId} marked as Resolved!`);
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while completing task.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `complaints/${complaintId}`);
+        }
+      });
   };
 
   const markNotificationRead = (id: string) => {
-    if (isCloudMode && authUser) {
-      void updateDoc(doc(db, 'notifications', sanitizeId(id)), { read: true }).catch((error) => {
-        if (!isPermissionDeniedError(error)) {
-          handleFirestoreError(error, OperationType.UPDATE, `notifications/${id}`);
-        }
-      });
-      return;
-    }
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    if (!authUser) return;
+    void updateDoc(doc(db, 'notifications', sanitizeId(id)), { read: true }).catch((error) => {
+      if (!isPermissionDeniedError(error)) {
+        handleFirestoreError(error, OperationType.UPDATE, `notifications/${id}`);
+      }
+    });
   };
 
   const markAllNotificationsRead = () => {
-    if (isCloudMode && authUser) {
-      const unread = notifications.filter((n) => !n.read);
-      if (unread.length === 0) return;
-      const batch = writeBatch(db);
-      for (const n of unread) {
-        batch.update(doc(db, 'notifications', sanitizeId(n.id)), { read: true });
-      }
-      void batch
-        .commit()
-        .then(() => showToast('All notifications marked as read.', 'info'))
-        .catch((error) => handleFirestoreError(error, OperationType.WRITE, 'notifications'));
-      return;
+    if (!authUser) return;
+    const unread = notifications.filter((n) => !n.read);
+    if (unread.length === 0) return;
+    const batch = writeBatch(db);
+    for (const n of unread) {
+      batch.update(doc(db, 'notifications', sanitizeId(n.id)), { read: true });
     }
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    showToast('All notifications marked as read.', 'info');
+    void batch
+      .commit()
+      .then(() => showToast('All notifications marked as read.', 'info'))
+      .catch((error) => handleFirestoreError(error, OperationType.WRITE, 'notifications'));
   };
 
   const updateProfile = (targetRole: UserRole, patch: Partial<UserProfile>) => {
+    if (!requireSignedIn() || !authUser) return;
     setProfiles((prev) => ({
       ...prev,
       [targetRole]: { ...prev[targetRole], ...patch },
     }));
 
-    if (isCloudMode && authUser) {
-      const allowedPatch = stripUndefined({
-        name: patch.name !== undefined ? clampText(patch.name, LIMITS.name) : undefined,
-        title: patch.title !== undefined ? clampText(patch.title, LIMITS.name) : undefined,
-        phone: patch.phone !== undefined ? clampText(patch.phone, LIMITS.phone) : undefined,
-        address: patch.address !== undefined ? clampText(patch.address, LIMITS.address) : undefined,
-        wardOrDept:
-          patch.wardOrDept !== undefined ? clampText(patch.wardOrDept, LIMITS.wardOrDept) : undefined,
-        avatar:
-          patch.avatar !== undefined && isValidPhotoUrlOrDataUrl(patch.avatar, LIMITS.avatar)
-            ? patch.avatar
-            : undefined,
-        badgeText:
-          patch.badgeText !== undefined ? clampText(patch.badgeText, LIMITS.badgeText) : undefined,
-        updatedAt: serverTimestamp(),
+    const allowedPatch = stripUndefined({
+      name: patch.name !== undefined ? clampText(patch.name, LIMITS.name) : undefined,
+      title: patch.title !== undefined ? clampText(patch.title, LIMITS.name) : undefined,
+      phone: patch.phone !== undefined ? clampText(patch.phone, LIMITS.phone) : undefined,
+      address: patch.address !== undefined ? clampText(patch.address, LIMITS.address) : undefined,
+      wardOrDept:
+        patch.wardOrDept !== undefined ? clampText(patch.wardOrDept, LIMITS.wardOrDept) : undefined,
+      avatar:
+        patch.avatar !== undefined && isValidPhotoUrlOrDataUrl(patch.avatar, LIMITS.avatar)
+          ? patch.avatar
+          : undefined,
+      badgeText:
+        patch.badgeText !== undefined ? clampText(patch.badgeText, LIMITS.badgeText) : undefined,
+      updatedAt: serverTimestamp(),
+    });
+    void updateDoc(doc(db, 'users', authUser.uid), allowedPatch)
+      .then(() => showToast('Profile changes saved to Cloud Firestore.'))
+      .catch((error) => {
+        if (isPermissionDeniedError(error)) {
+          showToast('Permission denied while saving profile.', 'warning');
+        } else {
+          handleFirestoreError(error, OperationType.UPDATE, `users/${authUser.uid}`);
+        }
       });
-      void updateDoc(doc(db, 'users', authUser.uid), allowedPatch)
-        .then(() => showToast('Profile changes saved to Cloud Firestore.'))
-        .catch((error) => {
-          if (isPermissionDeniedError(error)) {
-            showToast('Permission denied while saving profile.', 'warning');
-          } else {
-            handleFirestoreError(error, OperationType.UPDATE, `users/${authUser.uid}`);
-          }
-        });
-      return;
-    }
-
-    showToast('Profile changes saved locally.');
   };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
@@ -1698,6 +1505,7 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         role,
         activeProfile: profiles[role],
         profiles,
+        managedUsers,
         complaints: mergedComplaints,
         notifications,
         activities,
@@ -1723,8 +1531,7 @@ export const CivicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setWorkerSection,
         signInWithGoogle,
         seedSampleData,
-        signInAsRole,
-        switchRoleProfile,
+        updateUserRole,
         logout,
         toggleAffected,
         createComplaint,
