@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicTrack — Report. Track. Resolve. Build Better Communities.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0bf283ba9688aaf5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142D4E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#142D4E',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'accent': '#16A36A',
+        'on-accent': '#282828',
+        'accent-container': '#DCFCE7',
+        'on-accent-container': '#005232',
+        'surface': '#F5F7FA',
+        'on-surface': '#172B4D',
+        'on-surface-variant': '#637389',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#172B4D',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-surface-container-lowest border-b border-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">location_city</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-primary leading-none">CivicTrack</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Smart City Portal</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-lg">
+        <a href="#top" data-design-text-token="label-lg" class="font-label text-label-lg text-secondary">Home</a>
+        <a href="#about" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">About</a>
+        <a href="#how-it-works" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">How It Works</a>
+        <a href="#recent-complaints" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">Explore Complaints</a>
+        <a href="#contact" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="#login" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-2 rounded bg-surface-container-lowest text-primary border border-outline hover:bg-surface-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Login</span>
+        </a>
+        <a href="#get-started" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-md py-2 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Get Started</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- Hero Section -->
+    <section class="bg-surface-container-lowest border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+          <div class="inline-flex items-center gap-gutter-sm self-start px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">verified_user</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Report. Track. Resolve. Build Better Communities.</span>
+          </div>
+
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile md:text-display-lg text-primary text-balance">
+            Together, Let&#39;s Build Better Communities.
+          </h1>
+
+          <p data-design-text-token="body-lg" class="text-body-lg text-on-surface-variant max-w-prose text-pretty">
+            CivicTrack connects residents directly with municipal departments to report potholes, streetlights, water leaks, and sanitation issues—with real-time verification, crew dispatch, and transparent resolution tracking.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+            <a href="#report" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change shadow-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_location_alt</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Report an Issue</span>
+            </a>
+            <a href="#recent-complaints" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container-lowest text-primary border border-outline hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Complaints</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJpPLMiOP_A6cHA2IVxQTXHHXkILYmfKWFDD-lPbvcgZ73scv_SaYxX8OlMJpEjClpp5lasd-Lfy-gztvDSIgYCZQpJeAU9MKjJavttW4PgczJmzvXu0_qzAdueMn7FAzixdoQVy4hd29fxTWq85oZTLDugcWk3SD7CjUWRbwjl8gDuo1ofAaNmtXt18IJz3R9_yUoHX5q4xUNW0QHYVSEtzdfVM84H6lu6Y9FGITYKDS4ysRmlbCFOY4" alt="Smart city neighborhood infrastructure showing smooth roads, streetlights, and civic buildings" class="w-full h-auto object-cover" data-stitch-original-src="6e5ffa85e19eea43===../../images/hero_smart_city.jpg">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Platform Statistics -->
+    <section id="about" class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">assignment</span>
+          </div>
+          <div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">14,820</p>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Total Complaints</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-accent-container text-on-accent-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">task_alt</span>
+          </div>
+          <div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-accent-container tabular-nums">13,194</p>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Resolved Issues</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">pending_actions</span>
+          </div>
+          <div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">1,626</p>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Active Reports</p>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">groups</span>
+          </div>
+          <div>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">42</p>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Communities Served</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="bg-surface-container-lowest border-y border-outline-variant py-section">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+        <div class="max-w-2xl mb-gutter-xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary mb-gutter-sm">How CivicTrack Works</h2>
+          <p data-design-text-token="body-lg" class="text-body-lg text-on-surface-variant">A transparent four-step workflow from citizen submission to verified resolution.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Report an Issue</h3>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Snap a photo, pin the exact street location on the map, and submit your report in under 60 seconds.</p>
+          </article>
+
+          <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Authorities Verify</h3>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Municipal coordinators validate the report, set priority, and route it to the right department.</p>
+          </article>
+
+          <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="w-10 h-10 rounded-full bg-warning text-on-warning flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">engineering</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Team Takes Action</h3>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Assigned field workers receive the task on mobile, travel on-site, and post live progress updates.</p>
+          </article>
+
+          <article class="bg-surface rounded-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="w-10 h-10 rounded-full bg-accent-container text-on-accent-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            </div>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Problem Gets Resolved</h3>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Crews upload after-repair photos, notify affected citizens, and invite community rating feedback.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary mb-gutter-xs">Supported Issue Categories</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Select from seven core municipal infrastructure and environmental categories.</p>
+        </div>
+        <a href="#report" data-design-text-token="label-lg" class="font-label text-label-lg text-secondary hover:text-primary inline-flex items-center gap-1">
+          <span>Start a report</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-lg flex items-start gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">add_road</span>
+          </div>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Roads &amp; Potholes</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Asphalt cracks, sinkholes, and damaged curbs.</p>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-lg flex items-start gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-accent-container text-on-accent-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">delete_sweep</span>
+          </div>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Garbage Accumulation</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Overflowing bins, illegal dumping, missed pickups.</p>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-lg flex items-start gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">water_drop</span>
+          </div>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Water Leakage</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Burst supply pipes, leaking hydrants, valve faults.</p>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-lg flex items-start gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">flood</span>
+          </div>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Drainage Problems</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Blocked storm grates, street flooding, sewer backups.</p>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-lg flex items-start gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>
+          </div>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Broken Streetlights</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Dark intersections, flickering LEDs, damaged poles.</p>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-lg flex items-start gap-gutter-md hover:border-secondary transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+          </div>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Electricity Infrastructure</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Exposed junction boxes, leaning poles, downed lines.</p>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-lg flex items-start gap-gutter-md hover:border-secondary transition-colors duration-state-change sm:col-span-2">
+          <div class="w-10 h-10 rounded bg-accent-container text-on-accent-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">eco</span>
+          </div>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Environmental Pollution</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Industrial smoke, waterway contamination, hazardous waste, and excessive construction noise.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recently Reported Complaints -->
+    <section id="recent-complaints" class="bg-surface-container-lowest border-y border-outline-variant py-section">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary mb-gutter-xs">Recently Reported Complaints</h2>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Live public feed of verified neighborhood reports and resolution progress.</p>
+          </div>
+          <a href="#map" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded bg-surface-container-lowest text-primary border border-outline hover:bg-surface-container transition-colors duration-state-change self-start">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">View Live City Map</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <article data-component-id="card-complaint" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-md border border-outline-variant overflow-hidden flex flex-col h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAc5npbybtr3RIeydmf6DUaY9toOjfuBrnGRrL233eMfPeopVxwWro1sQLAUBaMDdOsV6yDeu0-LF3sR3jwuJ0geTTRnq2NZlGxrPZBn7jgkscPH9hA7UI54xfR3ZSCfpxjf9kVgUnSqv5prvmnKIFkCYh37gF1GfZ3Kxf1nP_BORcKXQxyEqWYtt-wySjksHrkrnILXlQ-kC2ROcys8P4aRVl-mVOP34imEeX4KmrvHK77bLUxmqWtBA" alt="Pothole on Oak Street near crosswalk" class="w-full h-44 object-cover" data-stitch-original-src="306430263061b76b===../../images/pothole_before.jpg">
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0419</span>
+                  <span data-component-id="badge-status-progress" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">In Progress</span>
+                  </span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary mb-1">Oak Street Crosswalk Pothole</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">412 Oak Street • Roads &amp; Potholes</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between text-on-surface-variant">
+                <span data-design-text-token="body-sm" class="text-body-sm">18 citizens affected</span>
+                <span data-design-text-token="body-sm" class="text-body-sm">2 hours ago</span>
+              </div>
+            </div>
+          </article>
+
+          <article data-component-id="card-complaint" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-md border border-outline-variant overflow-hidden flex flex-col h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWgRP_1d9DuRjZqS0tKd_EsHdE-qyAGglyg7HoFV-UM4pp7oQXknK1av6WYYZjSZM0tUjCHkbn9wwV2TmZkimWFb0y1N-tGg7C_G9ESOtzFYUCGR7MUSt1Paqb2Z_JoVm_cqYc4Hwdezv3hgpmm_o3Lfc7dMdol3r6mSFsLiEV6Pwacuzm1MfTwuUjVzLy7nP_tflXihW8W_iydzyg8A6HHo8saJ3IkM-5fSnyYW59czLZa_Q8-2oXpWu_cw" alt="Water pooling near storm drain on Elm Avenue" class="w-full h-44 object-cover" data-stitch-original-src="6e72dff26b6f5da7===../../images/water_leak_street.jpg">
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0415</span>
+                  <span data-component-id="badge-status-pending" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified</span>
+                  </span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary mb-1">Elm Ave. Curb Water Main Leak</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">118 Elm Avenue • Water Leakage</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between text-on-surface-variant">
+                <span data-design-text-token="body-sm" class="text-body-sm">9 citizens affected</span>
+                <span data-design-text-token="body-sm" class="text-body-sm">5 hours ago</span>
+              </div>
+            </div>
+          </article>
+
+          <article data-component-id="card-complaint" data-component-type="card" data-component-variant="elevated" class="bg-surface rounded-md border border-outline-variant overflow-hidden flex flex-col h-full">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDOTzLyhmb86PAVKGUJ5BMkrO57JM4GiIFyqxo1cTPGEAhuwWl8oiaraRIElP9H0ayxLmAacl4WEuzM-pjPCTeoPB1gXYRlNf4gX-ER-sFvAC7Nyvl5fkS5wxnMZbNb2p3noEcFzo2M9tN9XLRlK6kJ3Y6jK9iGi9Ac0wcYeFVniVCfNTkLrAdipUES9pu5C1KKCKoTUe0YofGpS3aZHbHgcl0bfhBuuSlY_L4sZ94uLZOVQnaxENAJ" alt="Freshly paved Maple Avenue intersection" class="w-full h-44 object-cover" data-stitch-original-src="1c84889774a00fd0===../../images/pothole_after.jpg">
+            <div class="p-gutter-lg flex-1 flex flex-col justify-between gap-gutter-md">
+              <div>
+                <div class="flex items-center justify-between gap-gutter-sm mb-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0398</span>
+                  <span data-component-id="badge-status-resolved" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container">
+                    <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Resolved</span>
+                  </span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary mb-1">Maple Ave. Resurfacing Complete</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Maple &amp; 3rd • Roads &amp; Potholes</p>
+              </div>
+              <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between text-on-surface-variant">
+                <span data-design-text-token="body-sm" class="text-body-sm">4.9 ★ Citizen Rating</span>
+                <span data-design-text-token="body-sm" class="text-body-sm">Yesterday</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Impact Section -->
+    <section class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section">
+      <div class="bg-primary text-on-primary rounded-lg p-gutter-xl lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-primary">Measurable Civic Impact Across Every Ward</h2>
+          <p data-design-text-token="body-lg" class="text-body-lg text-primary-container max-w-prose">
+            Cities using CivicTrack cut average infrastructure resolution time by 42% and give residents full visibility into municipal SLA performance.
+          </p>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-2 gap-gutter-md">
+          <div class="bg-surface-container-lowest/10 rounded-md p-gutter-lg border border-outline/20">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-primary tabular-nums">36 hrs</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-primary-container mt-1">Median Resolution Time</p>
+          </div>
+          <div class="bg-surface-container-lowest/10 rounded-md p-gutter-lg border border-outline/20">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-primary tabular-nums">94.2%</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-primary-container mt-1">SLA Compliance Rate</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="contact" class="bg-primary text-on-primary border-t border-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+      <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">location_city</span>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg">CivicTrack</span>
+        </div>
+        <p data-design-text-token="body-md" class="text-body-md text-primary-container max-w-md">
+          Report. Track. Resolve. Build Better Communities. Smart local problem reporting and municipal operations platform.
+        </p>
+      </div>
+      <div>
+        <h3 data-design-text-token="label-lg" class="font-label text-label-lg mb-gutter-md">Platform</h3>
+        <ul class="flex flex-col gap-gutter-sm text-primary-container">
+          <li><a href="#how-it-works" data-design-text-token="body-md" class="text-body-md hover:text-on-primary">How It Works</a></li>
+          <li><a href="#recent-complaints" data-design-text-token="body-md" class="text-body-md hover:text-on-primary">Explore Complaints</a></li>
+          <li><a href="#report" data-design-text-token="body-md" class="text-body-md hover:text-on-primary">Report an Issue</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-design-text-token="label-lg" class="font-label text-label-lg mb-gutter-md">Municipal Support</h3>
+        <ul class="flex flex-col gap-gutter-sm text-primary-container">
+          <li data-design-text-token="body-md" class="text-body-md">support@civictrack.gov</li>
+          <li data-design-text-token="body-md" class="text-body-md">311 Civic Helpline (24/7)</li>
+          <li data-design-text-token="body-md" class="text-body-md">City Hall Annex, Suite 400</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-outline/20 py-gutter-md px-gutter-md lg:px-gutter-xl max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-primary-container">
+      <p data-design-text-token="body-sm" class="text-body-sm">© 2026 CivicTrack Municipal Systems. All rights reserved.</p>
+      <p data-design-text-token="body-sm" class="text-body-sm">Privacy Policy • Accessibility Statement</p>
+    </div>
+  </footer>
+
+
+
+</body></html>

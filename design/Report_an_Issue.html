@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report an Issue — CivicTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0bf283ba9688aaf5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142D4E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#142D4E',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'accent': '#16A36A',
+        'on-accent': '#282828',
+        'accent-container': '#DCFCE7',
+        'on-accent-container': '#005232',
+        'surface': '#F5F7FA',
+        'on-surface': '#172B4D',
+        'on-surface-variant': '#637389',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#172B4D',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Left Sidebar (Citizen Shell) -->
+  <aside id="citizen-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-primary text-on-primary flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static lg:min-h-screen transition-transform duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-lg flex items-center justify-between border-b border-outline/20">
+        <a href="#overview" class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-secondary text-on-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_city</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-primary">CivicTrack</span>
+        </a>
+        <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden text-primary-container hover:text-on-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <nav aria-label="Citizen Navigation" class="p-gutter-md flex flex-col gap-1">
+        <a href="#overview" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+        </a>
+        <a href="#report-issue" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-secondary text-on-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Report an Issue</span>
+        </a>
+        <a href="#my-complaints" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">list_alt</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">My Complaints</span>
+        </a>
+        <a href="#community-map" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Community Map</span>
+        </a>
+        <a href="#notifications" class="flex items-center justify-between px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
+        </a>
+        <a href="#profile" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-gutter-md border-t border-outline/20">
+      <a href="#logout" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-30 h-16 bg-surface-container-lowest border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-2 rounded text-on-surface hover:bg-surface-container">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Report an Issue</h1>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBoUq3FEoUXy0Z7u8hf07ZRD7vH1mOGmJpaIGd-NHWis1XZIF_wGdUQKBmGqXi_xZRI7iQQOW3sHLFKgrXGNqdbgkew2FrDvY5M41EKppXOz7xOmSy8aLbm4mp9k5GIqB4wzUB9efpfiq83p9ewncv9OT36RbxemEFQzP-sgVMPd4fSTiUgMgeHzXXOQ7L4XT3ss-4Ofk6kAd_LQ2jUnsIELUUUMedQaaItxIfN5TsDB5K1z1j3Hvuag" alt="Maya Lin" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="6944fa2f30c1e554===../../images/avatar_citizen.jpg">
+        <span data-design-text-token="label-md" class="hidden sm:inline font-label text-label-md text-on-surface">Maya Lin</span>
+      </div>
+    </header>
+
+    <main class="p-gutter-md lg:p-gutter-lg max-w-5xl w-full mx-auto">
+      <form id="report-form" class="flex flex-col gap-gutter-lg" novalidate>
+        <!-- Section 1: Issue Details -->
+        <section class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="border-b border-outline-variant pb-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">1. Issue Details</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Provide a clear title, category, and description so municipal teams can route your report.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs md:col-span-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Complaint Title *</span>
+              <input id="title-input" type="text" value="Deep pothole near Oak Street crosswalk" placeholder="e.g., Large pothole near Central Market" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+              <span id="title-error" role="alert" data-design-text-token="body-sm" class="text-body-sm text-error hidden">Please enter a concise complaint title.</span>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Category *</span>
+              <select class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container">
+                <option selected>Damaged roads and potholes</option>
+                <option>Garbage accumulation</option>
+                <option>Water leakage</option>
+                <option>Drainage problems</option>
+                <option>Broken streetlights</option>
+                <option>Electricity infrastructure problems</option>
+                <option>Environmental pollution</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Priority Suggestion</span>
+              <select class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container">
+                <option>Low — Cosmetic or minor inconvenience</option>
+                <option selected>Medium — Affects daily traffic or pedestrians</option>
+                <option>High — Safety hazard or active utility leak</option>
+                <option>Critical — Immediate emergency risk</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs md:col-span-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Description *</span>
+              <textarea rows="4" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" placeholder="Describe the size, exact landmark, and any safety hazards...">Large asphalt depression roughly 2 feet wide right beside the westbound crosswalk at 412 Oak Street. Vehicles are swerving into the bike lane to avoid it.</textarea>
+            </label>
+          </div>
+        </section>
+
+        <!-- Section 2: Upload Photographs -->
+        <section class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="border-b border-outline-variant pb-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">2. Evidence Photographs</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Upload up to 5 clear daytime photos (JPG or PNG, max 10 MB each).</p>
+          </div>
+
+          <div class="border-2 border-dashed border-outline rounded-md bg-surface-container-low p-gutter-lg text-center flex flex-col items-center gap-gutter-sm hover:border-secondary transition-colors duration-state-change cursor-pointer">
+            <div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">cloud_upload</span>
+            </div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Drag and drop photographs here, or click to browse</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Geotagged photos help field crews locate the issue faster</p>
+          </div>
+
+          <!-- Uploaded Photo Previews -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
+            <div class="relative rounded border border-outline-variant overflow-hidden bg-surface-container-low">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAc5npbybtr3RIeydmf6DUaY9toOjfuBrnGRrL233eMfPeopVxwWro1sQLAUBaMDdOsV6yDeu0-LF3sR3jwuJ0geTTRnq2NZlGxrPZBn7jgkscPH9hA7UI54xfR3ZSCfpxjf9kVgUnSqv5prvmnKIFkCYh37gF1GfZ3Kxf1nP_BORcKXQxyEqWYtt-wySjksHrkrnILXlQ-kC2ROcys8P4aRVl-mVOP34imEeX4KmrvHK77bLUxmqWtBA" alt="Uploaded pothole photo 1" class="w-full h-28 object-cover" data-stitch-original-src="306430263061b76b===../../images/pothole_before.jpg">
+              <button type="button" aria-label="Remove photo 1" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-primary/80 text-on-primary flex items-center justify-center hover:bg-error">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+            <div class="relative rounded border border-outline-variant overflow-hidden bg-surface-container-low">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWgRP_1d9DuRjZqS0tKd_EsHdE-qyAGglyg7HoFV-UM4pp7oQXknK1av6WYYZjSZM0tUjCHkbn9wwV2TmZkimWFb0y1N-tGg7C_G9ESOtzFYUCGR7MUSt1Paqb2Z_JoVm_cqYc4Hwdezv3hgpmm_o3Lfc7dMdol3r6mSFsLiEV6Pwacuzm1MfTwuUjVzLy7nP_tflXihW8W_iydzyg8A6HHo8saJ3IkM-5fSnyYW59czLZa_Q8-2oXpWu_cw" alt="Uploaded street drainage photo 2" class="w-full h-28 object-cover" data-stitch-original-src="6e72dff26b6f5da7===../../images/water_leak_street.jpg">
+              <button type="button" aria-label="Remove photo 2" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-primary/80 text-on-primary flex items-center justify-center hover:bg-error">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Location Selection & Map Preview -->
+        <section class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="border-b border-outline-variant pb-gutter-sm flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">3. Location &amp; Map Pin</h2>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Click on the map preview to adjust the exact marker position.</p>
+            </div>
+            <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline bg-surface-container-lowest text-secondary hover:bg-surface-container self-start">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Use Current GPS</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs md:col-span-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Street Address *</span>
+              <input type="text" value="412 Oak Street, Ward 4, Springfield" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+            </label>
+          </div>
+
+          <!-- Interactive Map Preview -->
+          <div id="map-preview" class="relative w-full h-64 rounded-md border border-outline-variant overflow-hidden bg-surface-container cursor-crosshair">
+            <svg viewBox="0 0 800 300" class="w-full h-full object-cover" aria-hidden="true">
+              <rect width="800" height="300" fill="#EFF3F8"></rect>
+              <path d="M0 90 H800 M0 190 H800 M160 0 V300 M400 0 V300 M640 0 V300" stroke="#FFFFFF" stroke-width="14"></path>
+              <path d="M0 90 H800 M0 190 H800 M160 0 V300 M400 0 V300 M640 0 V300" stroke="#CBD5E1" stroke-width="1.5"></path>
+              <rect x="440" y="110" width="160" height="60" rx="6" fill="#DCFCE7" stroke="#16A36A" stroke-width="1"></rect>
+              <text x="190" y="84" font-size="12" fill="#637389" font-family="Inter">Oak Street</text>
+              <text x="412" y="45" font-size="12" fill="#637389" font-family="Inter">5th Avenue</text>
+            </svg>
+            <div id="map-pin" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full flex flex-col items-center pointer-events-none">
+              <div class="px-2.5 py-1 rounded bg-primary text-on-primary shadow-md mb-1 whitespace-nowrap">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">412 Oak Street</span>
+              </div>
+              <span class="material-symbols-outlined text-error text-display-lg-mobile" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Submit Row -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-gutter-md bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-lg">
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">You will receive a tracking ID and SMS/email updates once submitted.</p>
+          <div class="flex items-center gap-gutter-sm w-full sm:w-auto justify-end">
+            <button type="button" class="px-gutter-md py-2.5 rounded border border-outline bg-surface-container-lowest text-primary hover:bg-surface-container">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Draft</span>
+            </button>
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-gutter-lg py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Submit Complaint</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('citizen-sidebar');
+      var openBtn = document.getElementById('open-sidebar-btn');
+      var closeBtn = document.getElementById('close-sidebar-btn');
+      if (openBtn && sidebar) openBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); });
+      if (closeBtn && sidebar) closeBtn.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); });
+
+      var map = document.getElementById('map-preview');
+      var pin = document.getElementById('map-pin');
+      if (map && pin) {
+        map.addEventListener('click', function (e) {
+          var rect = map.getBoundingClientRect();
+          var x = Math.max(24, Math.min(rect.width - 24, e.clientX - rect.left));
+          var y = Math.max(36, Math.min(rect.height - 12, e.clientY - rect.top));
+          pin.style.left = x + 'px';
+          pin.style.top = y + 'px';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

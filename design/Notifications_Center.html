@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications Center — CivicTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0bf283ba9688aaf5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142D4E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#142D4E',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'accent': '#16A36A',
+        'on-accent': '#282828',
+        'accent-container': '#DCFCE7',
+        'on-accent-container': '#005232',
+        'surface': '#F5F7FA',
+        'on-surface': '#172B4D',
+        'on-surface-variant': '#637389',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#172B4D',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Left Sidebar (Citizen Shell) -->
+  <aside id="citizen-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-primary text-on-primary flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static lg:min-h-screen transition-transform duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-lg flex items-center justify-between border-b border-outline/20">
+        <a href="#overview" class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-secondary text-on-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_city</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-primary">CivicTrack</span>
+        </a>
+        <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden text-primary-container hover:text-on-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <nav aria-label="Citizen Navigation" class="p-gutter-md flex flex-col gap-1">
+        <a href="#overview" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+        </a>
+        <a href="#report-issue" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Report an Issue</span>
+        </a>
+        <a href="#my-complaints" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">list_alt</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">My Complaints</span>
+        </a>
+        <a href="#community-map" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Community Map</span>
+        </a>
+        <a href="#notifications" class="flex items-center justify-between px-3 py-2.5 rounded bg-secondary text-on-secondary">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
+        </a>
+        <a href="#profile" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-gutter-md border-t border-outline/20">
+      <a href="#logout" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-30 h-16 bg-surface-container-lowest border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-2 rounded text-on-surface hover:bg-surface-container">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Notifications Center</h1>
+      </div>
+      <button type="button" class="px-3 py-1.5 rounded border border-outline bg-surface-container-lowest text-primary hover:bg-surface-container">
+        <span data-design-text-token="label-md" class="font-label text-label-md">Mark All as Read</span>
+      </button>
+    </header>
+
+    <main class="p-gutter-md lg:p-gutter-lg max-w-4xl w-full mx-auto flex flex-col gap-gutter-md">
+      <!-- Unread / Read Notification Items -->
+      <article class="bg-surface-container-lowest rounded-md border border-secondary shadow-sm p-gutter-md flex items-start gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-accent-container text-on-accent-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-primary">Resolution Notification • CT-2026-0419</h2>
+            <span class="inline-flex items-center gap-1.5 text-secondary font-label text-label-sm" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-secondary"></span>Unread</span>
+          </div>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant mt-1">Public Works Crew #2 uploaded after-repair photos for Oak St. Crosswalk Pothole and marked the issue Resolved.</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">18 minutes ago</p>
+        </div>
+      </article>
+
+      <article class="bg-surface-container-lowest rounded-md border border-secondary shadow-sm p-gutter-md flex items-start gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">assignment_ind</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-primary">New Task Assignment • CT-2026-0420</h2>
+            <span class="inline-flex items-center gap-1.5 text-secondary font-label text-label-sm" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-secondary"></span>Unread</span>
+          </div>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant mt-1">Officer David Kim assigned Drainage Overflow on 9th St. to Field Crew #2 with a 5:00 PM SLA deadline.</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">1 hour ago</p>
+        </div>
+      </article>
+
+      <article class="bg-surface-container-lowest rounded-md border border-secondary shadow-sm p-gutter-md flex items-start gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-primary">Overdue SLA Reminder • CT-2026-0371</h2>
+            <span class="inline-flex items-center gap-1.5 text-secondary font-label text-label-sm" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-secondary"></span>Unread</span>
+          </div>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant mt-1">Water Leakage report in Ward 2 has exceeded its 24-hour response target and requires supervisor review.</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">3 hours ago</p>
+        </div>
+      </article>
+
+      <article class="bg-surface-container-low rounded-md border border-outline-variant p-gutter-md flex items-start gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Verification Update • CT-2026-0411</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Read</span>
+          </div>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant mt-1">Your report for 5th Ave. Streetlight #48 has been verified and routed to Electrical Maintenance.</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Yesterday at 4:15 PM</p>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('citizen-sidebar');
+      var openBtn = document.getElementById('open-sidebar-btn');
+      var closeBtn = document.getElementById('close-sidebar-btn');
+      if (openBtn && sidebar) openBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); });
+      if (closeBtn && sidebar) closeBtn.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); });
+    })();
+  </script>
+
+
+</body></html>

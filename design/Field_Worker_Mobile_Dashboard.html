@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field Worker Dashboard — CivicTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0bf283ba9688aaf5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142D4E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#142D4E',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'accent': '#16A36A',
+        'on-accent': '#282828',
+        'accent-container': '#DCFCE7',
+        'on-accent-container': '#005232',
+        'surface': '#F5F7FA',
+        'on-surface': '#172B4D',
+        'on-surface-variant': '#637389',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#172B4D',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Collapsible Field Worker Sidebar -->
+  <aside id="worker-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-primary text-on-primary flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static lg:min-h-screen transition-transform duration-surface-enter">
+    <div>
+      <div class="h-14 px-gutter-md flex items-center justify-between border-b border-outline/20">
+        <span data-design-text-token="title-md" class="font-headline text-title-md text-on-primary">CivicTrack Crew</span>
+        <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden text-primary-container hover:text-on-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <nav aria-label="Field Worker Navigation" class="p-gutter-sm flex flex-col gap-1">
+        <a href="#my-tasks" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-secondary text-on-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">My Tasks</span>
+        </a>
+        <a href="#task-details" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Task Details</span>
+        </a>
+        <a href="#update-progress" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">update</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Update Progress</span>
+        </a>
+        <a href="#completed" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">task_alt</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Completed Tasks</span>
+        </a>
+        <a href="#notifications" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+        </a>
+        <a href="#profile" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Profile</span>
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Mobile-First Main View -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-30 h-14 bg-primary text-on-primary px-gutter-md flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-1.5 rounded hover:bg-surface-container-lowest/10">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+        <span data-design-text-token="title-md" class="font-headline text-title-md">Field Crew #2</span>
+      </div>
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrA9FBXfA2jgV5l3dfduUht3JMDfbDIVqW1ZqMaFXpZkQMogw3rWReRR62Vk3HS0jajXppUDZRBKBtequxRyBeA3NjCaYwaU0yWWGthE2apTj-onMCgsm13nPnqKgIyTQoweJi0j0yKxfzOiSk_JoUK6fR5tzchzjDl_zrnvqWDcDN6VAMp-qVOpnNli1m6HrakwC-MrZxr6KY-JHzQWuW2WK1Z7YaEQjxIVgWmF_bRdHrECUiy0LgAw" alt="Samir Patel" class="w-8 h-8 rounded-full object-cover border border-outline/40" data-stitch-original-src="2f9008d7faf4b12a===../../images/avatar_worker.jpg">
+    </header>
+
+    <main class="p-gutter-md flex flex-col gap-gutter-md max-w-3xl w-full mx-auto">
+      <!-- 4 KPI Cards (2x2 on mobile) -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+        <article class="bg-surface-container-lowest rounded-md border border-outline-variant p-3">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Assigned Tasks</p>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums mt-0.5">8</p>
+        </article>
+        <article class="bg-surface-container-lowest rounded-md border border-outline-variant p-3">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Today&#39;s Tasks</p>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums mt-0.5">3</p>
+        </article>
+        <article class="bg-surface-container-lowest rounded-md border border-outline-variant p-3">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">In Progress</p>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-warning-container tabular-nums mt-0.5">2</p>
+        </article>
+        <article class="bg-surface-container-lowest rounded-md border border-outline-variant p-3">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Completed</p>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md text-on-accent-container tabular-nums mt-0.5">41</p>
+        </article>
+      </section>
+
+      <!-- Active Task Details Card -->
+      <section id="task-details" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0420</span>
+            <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Drainage Overflow on 9th St.</h1>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">High Priority</span>
+        </div>
+
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">
+          Stormwater grate blocked by debris causing curb flooding. Bring hydro-jetting unit and safety cones.
+        </p>
+
+        <div class="grid grid-cols-2 gap-gutter-sm p-3 rounded bg-surface-container-low border border-outline-variant">
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Location</p>
+            <p data-design-text-token="body-sm" class="text-body-sm font-medium text-on-surface">9th St. &amp; Pine Ave</p>
+          </div>
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Task Deadline</p>
+            <p data-design-text-token="body-sm" class="text-body-sm font-medium text-error tabular-nums">Today, 5:00 PM</p>
+          </div>
+        </div>
+
+        <!-- Navigation / Map Preview -->
+        <div class="relative w-full h-36 rounded border border-outline-variant overflow-hidden bg-surface-container">
+          <svg viewBox="0 0 360 150" class="w-full h-full object-cover" aria-hidden="true">
+            <rect width="360" height="150" fill="#EFF3F8"></rect>
+            <path d="M0 55 H360 M0 105 H360 M110 0 V150 M250 0 V150" stroke="#FFFFFF" stroke-width="10"></path>
+            <path d="M60 105 H250 V55" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 4"></path>
+          </svg>
+          <span class="material-symbols-outlined text-error text-headline-md absolute left-[69%] top-[36%] -translate-x-1/2 -translate-y-full" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+          <a href="#navigate" class="absolute bottom-2 right-2 px-3 py-1.5 rounded bg-primary text-on-primary shadow-sm inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">directions</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Navigate</span>
+          </a>
+        </div>
+
+        <!-- Touch-Friendly Action Buttons -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="py-3 px-3 rounded bg-secondary text-on-secondary hover:bg-primary font-label text-label-md">
+            <span data-design-text-token="label-md">Accept Task</span>
+          </button>
+          <button type="button" class="py-3 px-3 rounded border border-outline bg-surface-container-lowest text-primary hover:bg-surface-container font-label text-label-md">
+            <span data-design-text-token="label-md">Update Progress</span>
+          </button>
+          <button type="button" class="py-3 px-3 rounded border border-outline bg-surface-container-low text-on-surface flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Before Photo</span>
+          </button>
+          <button type="button" class="py-3 px-3 rounded border border-outline bg-surface-container-low text-on-surface flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_a_photo</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">After Photo</span>
+          </button>
+        </div>
+
+        <button type="button" class="w-full py-3 rounded bg-accent text-on-accent hover:opacity-90 font-label text-label-lg flex items-center justify-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-lg">Mark as Completed</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('worker-sidebar');
+      var openBtn = document.getElementById('open-sidebar-btn');
+      var closeBtn = document.getElementById('close-sidebar-btn');
+      if (openBtn && sidebar) openBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); });
+      if (closeBtn && sidebar) closeBtn.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); });
+    })();
+  </script>
+
+
+</body></html>

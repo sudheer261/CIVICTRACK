@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaint Management — CivicTrack Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0bf283ba9688aaf5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142D4E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#142D4E',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'accent': '#16A36A',
+        'on-accent': '#282828',
+        'accent-container': '#DCFCE7',
+        'on-accent-container': '#005232',
+        'surface': '#F5F7FA',
+        'on-surface': '#172B4D',
+        'on-surface-variant': '#637389',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#172B4D',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Left Sidebar (Admin Shell) -->
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-primary text-on-primary flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static lg:min-h-screen transition-transform duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-lg flex items-center justify-between border-b border-outline/20">
+        <a href="#admin-overview" class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-secondary text-on-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-primary leading-none">CivicTrack</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-container">Admin Console</span>
+          </div>
+        </a>
+        <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden text-primary-container hover:text-on-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <nav aria-label="Administrator Navigation" class="p-gutter-md flex flex-col gap-1">
+        <a href="#admin-overview" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+        </a>
+        <a href="#all-complaints" class="flex items-center gap-gutter-sm px-3 py-2 rounded bg-secondary text-on-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">All Complaints</span>
+        </a>
+        <a href="#verification" class="flex items-center justify-between px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Complaint Verification</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-warning text-on-warning font-label text-label-sm tabular-nums" data-design-text-token="label-sm">18</span>
+        </a>
+        <a href="#departments" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">apartment</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Departments</span>
+        </a>
+        <a href="#officers" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Officers</span>
+        </a>
+        <a href="#field-workers" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">engineering</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Field Workers</span>
+        </a>
+        <a href="#users" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Users</span>
+        </a>
+        <a href="#analytics" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Analytics</span>
+        </a>
+        <a href="#reports" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">summarize</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Reports</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-gutter-md border-t border-outline/20">
+      <a href="#logout" class="flex items-center gap-gutter-sm px-3 py-2 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-30 h-16 bg-surface-container-lowest border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-2 rounded text-on-surface hover:bg-surface-container">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Complaint Management</h1>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBKc_UcbIApv29mot-MnYFUmv8aQdDumx-AO_zk1q4BY_Kq2SIs3YcMkiMZYHD5G25-MIm05cO3Wn7Bv99EJ2Jd2uCUDv_80FJp6NJ9o7YH0Lh-dxyCEoRkB9p3SpaC5BSyPIBeXtP5QwVOkp1PpF4fuJAIV6xAffy4MPQar2ITTHohfZzlCav2vUJnNpQqg_UW941YNi8sIKB6mjgaaT2EHkWMqofAc9ZqgR7U-GZQ9q_PuP1LlcF2yw" alt="Marcus Vance" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="970b5eb2e5260ac9===../../images/avatar_officer.jpg">
+        <span data-design-text-token="label-md" class="hidden sm:inline font-label text-label-md text-on-surface">Marcus Vance</span>
+      </div>
+    </header>
+
+    <main class="p-gutter-md lg:p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+      <!-- Filter Bar -->
+      <section class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-sm">
+        <div class="relative lg:col-span-1">
+          <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-title-md" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search ID, title, citizen..." class="w-full pl-9 pr-3 py-1.5 rounded border-outline bg-surface-container-low text-body-md">
+        </div>
+        <select class="rounded border-outline bg-surface-container-lowest text-body-md py-1.5">
+          <option>Category: All</option>
+          <option>Roads &amp; Potholes</option>
+          <option>Water Leakage</option>
+          <option>Electricity Infrastructure</option>
+        </select>
+        <select class="rounded border-outline bg-surface-container-lowest text-body-md py-1.5">
+          <option>Status: All</option>
+          <option>Pending Verification</option>
+          <option>Verified</option>
+          <option>In Progress</option>
+          <option>Resolved</option>
+        </select>
+        <select class="rounded border-outline bg-surface-container-lowest text-body-md py-1.5">
+          <option>Priority: All</option>
+          <option>Critical</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+        <input type="date" value="2026-12-18" class="rounded border-outline bg-surface-container-lowest text-body-md py-1.5">
+      </section>
+
+      <!-- Complaint Data Table (9 Columns) -->
+      <section class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Complaint ID</span></th>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Title</span></th>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Category</span></th>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Citizen</span></th>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Location</span></th>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Priority</span></th>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Status</span></th>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Date</span></th>
+                <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0422</span></td>
+                <td class="px-gutter-md py-3"><span data-design-text-token="body-md" class="text-body-md text-on-surface font-medium">Exposed Transformer Box</span></td>
+                <td class="px-gutter-md py-3"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Electricity</span></td>
+                <td class="px-gutter-md py-3"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Elena Rostova</span></td>
+                <td class="px-gutter-md py-3"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">88 Cedar St</span></td>
+                <td class="px-gutter-md py-3"><span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Critical</span></td>
+                <td class="px-gutter-md py-3"><span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Pending</span></td>
+                <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Dec 18</span></td>
+                <td class="px-gutter-md py-3">
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-open-modal class="px-2 py-1 rounded bg-secondary text-on-secondary font-label text-label-sm" data-design-text-token="label-sm">Verify</button>
+                    <button type="button" data-open-modal class="px-2 py-1 rounded border border-outline text-primary font-label text-label-sm" data-design-text-token="label-sm">Assign</button>
+                    <button type="button" class="px-2 py-1 rounded border border-error text-error font-label text-label-sm" data-design-text-token="label-sm">Reject</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0419</span></td>
+                <td class="px-gutter-md py-3"><span data-design-text-token="body-md" class="text-body-md text-on-surface font-medium">Oak St. Crosswalk Pothole</span></td>
+                <td class="px-gutter-md py-3"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Roads</span></td>
+                <td class="px-gutter-md py-3"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Maya Lin</span></td>
+                <td class="px-gutter-md py-3"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">412 Oak St</span></td>
+                <td class="px-gutter-md py-3"><span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">High</span></td>
+                <td class="px-gutter-md py-3"><span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">In Progress</span></td>
+                <td class="px-gutter-md py-3 tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Dec 16</span></td>
+                <td class="px-gutter-md py-3">
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-open-modal class="px-2 py-1 rounded border border-outline text-primary font-label text-label-sm" data-design-text-token="label-sm">View</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Inline Review & Assignment Modal Card (Always-accessible preview + toggleable) -->
+      <section id="assign-modal" class="bg-surface-container-lowest rounded-md border border-secondary shadow-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+          <div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0422</span>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Review &amp; Department Assignment</h2>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Critical Priority</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Assign Department</span>
+            <select class="rounded border-outline bg-surface-container-lowest text-body-md">
+              <option selected>Electrical Grid &amp; Lighting</option>
+              <option>Public Works (Roads)</option>
+              <option>Water &amp; Sanitation</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Assign Officer</span>
+            <select class="rounded border-outline bg-surface-container-lowest text-body-md">
+              <option selected>Officer David Kim</option>
+              <option>Officer Priya Nair</option>
+              <option>Officer Carlos Mendez</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">SLA Deadline</span>
+            <input type="datetime-local" value="2026-12-19T18:00" class="rounded border-outline bg-surface-container-lowest text-body-md">
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <button type="button" class="px-gutter-md py-2 rounded border border-error text-error hover:bg-error-container">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Reject Complaint</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-2 rounded bg-secondary text-on-secondary hover:bg-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Verify &amp; Dispatch Officer</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('admin-sidebar');
+      var openBtn = document.getElementById('open-sidebar-btn');
+      var closeBtn = document.getElementById('close-sidebar-btn');
+      if (openBtn && sidebar) openBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); });
+      if (closeBtn && sidebar) closeBtn.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); });
+    })();
+  </script>
+
+
+</body></html>

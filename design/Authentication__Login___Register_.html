@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In &amp; Register — CivicTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0bf283ba9688aaf5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142D4E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#142D4E',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'accent': '#16A36A',
+        'on-accent': '#282828',
+        'accent-container': '#DCFCE7',
+        'on-accent-container': '#005232',
+        'surface': '#F5F7FA',
+        'on-surface': '#172B4D',
+        'on-surface-variant': '#637389',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#172B4D',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen grid grid-cols-1 lg:grid-cols-12">
+
+  <!-- Left Split Panel: Illustration & Civic Value Proposition -->
+  <aside class="lg:col-span-5 bg-primary text-on-primary p-gutter-lg lg:p-12 flex flex-col justify-between gap-gutter-xl">
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-9 h-9 rounded bg-secondary text-on-secondary flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">location_city</span>
+      </div>
+      <div class="flex flex-col">
+        <span data-design-text-token="title-md" class="font-headline text-title-md leading-none">CivicTrack</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-container">Report. Track. Resolve.</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-gutter-lg">
+      <div class="rounded-lg overflow-hidden border border-outline/20 bg-surface-container-lowest/5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQcud-zFTyyboN7Oa84LQvfmyVPKjFllWe4E3JXzpWhb77EogJsbbGYpKXE9u2WnG6MruLqfz-znG8gEUiO4PIUm7HlQsPrgImm5q5idC722hn9Bcgk606WzWBY8WyhgYtK_4ZwnSI3xYKh5AYP1JCHI1PCE3e9hXc-YRS2JN0KlITyqy1tNyAxSXK4EOLMz_fCCT_rOgRZ5gQpH65K_OcmxoaNI4u2G1-szAeUJJV_zlRkUlG8mvcdFgI0zdUiOK1rw" alt="Connected smart city neighborhood illustration" class="w-full h-64 lg:h-80 object-cover" data-stitch-original-src="18c433cb295e386b===../../images/auth_civic_illustration.jpg">
+      </div>
+      <div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-primary text-balance">
+          Connect with your city in real time.
+        </h1>
+        <p data-design-text-token="body-md" class="text-body-md text-primary-container mt-gutter-sm max-w-md">
+          One unified portal for citizens, department officers, field crews, and municipal administrators to resolve local issues faster.
+        </p>
+      </div>
+    </div>
+
+    <p data-design-text-token="body-sm" class="text-body-sm text-primary-container">
+      Protected by municipal SSO &amp; role-based access control.
+    </p>
+  </aside>
+
+  <!-- Right Split Panel: Auth Tabs (Login / Citizen Register / Forgot Password) -->
+  <main class="lg:col-span-7 flex items-center justify-center p-gutter-md lg:p-12">
+    <div class="w-full max-w-lg bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Mode Switcher Tabs -->
+      <div role="tablist" aria-label="Authentication mode" class="grid grid-cols-3 gap-1 p-1 rounded bg-surface-container">
+        <button type="button" role="tab" aria-selected="true" data-auth-tab="login" class="py-2 px-3 rounded bg-surface-container-lowest text-primary shadow-sm font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Sign In</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-auth-tab="register" class="py-2 px-3 rounded text-on-surface hover:text-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Register</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-auth-tab="forgot" class="py-2 px-3 rounded text-on-surface hover:text-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Reset</span>
+        </button>
+      </div>
+
+      <!-- Panel 1: Role-Based Login -->
+      <form id="panel-login" class="flex flex-col gap-gutter-md">
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Sign in to CivicTrack</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Select your portal role and enter your credentials.</p>
+        </div>
+
+        <div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface block mb-gutter-xs">Portal Role</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-xs">
+            <button type="button" data-role-btn class="px-2.5 py-2 rounded border border-secondary bg-secondary-container text-on-secondary-container font-label text-label-sm">Citizen</button>
+            <button type="button" data-role-btn class="px-2.5 py-2 rounded border border-outline bg-surface-container-lowest text-on-surface-variant hover:border-secondary font-label text-label-sm">Admin</button>
+            <button type="button" data-role-btn class="px-2.5 py-2 rounded border border-outline bg-surface-container-lowest text-on-surface-variant hover:border-secondary font-label text-label-sm">Officer</button>
+            <button type="button" data-role-btn class="px-2.5 py-2 rounded border border-outline bg-surface-container-lowest text-on-surface-variant hover:border-secondary font-label text-label-sm">Field Worker</button>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email Address</span>
+          <input type="email" value="maya.lin@civicmail.org" placeholder="you@example.com" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+            <button type="button" data-auth-jump="forgot" class="text-secondary hover:text-primary font-label text-label-sm">Forgot password?</button>
+          </div>
+          <input type="password" value="••••••••••••" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+        </label>
+
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change mt-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign In to Portal</span>
+        </button>
+      </form>
+
+      <!-- Panel 2: Citizen Registration -->
+      <form id="panel-register" class="flex flex-col gap-gutter-md" hidden>
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Create Citizen Account</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Register to report neighborhood issues and receive live SMS/email updates.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Full Name *</span>
+            <input type="text" placeholder="Maya Lin" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email *</span>
+            <input type="email" placeholder="maya@example.com" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Phone Number *</span>
+            <input type="tel" placeholder="(555) 234-5678" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password *</span>
+            <input type="password" placeholder="Min. 8 characters" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Confirm Password *</span>
+            <input type="password" placeholder="Repeat password" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+          </label>
+          <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Residential Address *</span>
+            <input type="text" placeholder="412 Oak Street, Ward 4" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+          </label>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Create Citizen Account</span>
+        </button>
+      </form>
+
+      <!-- Panel 3: Forgot Password -->
+      <form id="panel-forgot" class="flex flex-col gap-gutter-md" hidden>
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Reset Your Password</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant mt-1">Enter your registered email and we will send a secure verification link.</p>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email Address</span>
+          <input type="email" placeholder="you@example.com" class="w-full rounded border-outline bg-surface-container-lowest text-body-md text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary-container" required>
+        </label>
+
+        <button type="submit" class="w-full py-2.5 rounded bg-primary text-on-primary hover:bg-secondary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Send Reset Link</span>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('[data-auth-tab]');
+      var panels = {
+        login: document.getElementById('panel-login'),
+        register: document.getElementById('panel-register'),
+        forgot: document.getElementById('panel-forgot')
+      };
+      function showTab(name) {
+        tabs.forEach(function (t) {
+          var active = t.getAttribute('data-auth-tab') === name;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'py-2 px-3 rounded bg-surface-container-lowest text-primary shadow-sm font-label text-label-md transition-colors duration-state-change'
+            : 'py-2 px-3 rounded text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change';
+        });
+        Object.keys(panels).forEach(function (k) {
+          if (panels[k]) panels[k].hidden = k !== name;
+        });
+      }
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () { showTab(t.getAttribute('data-auth-tab')); });
+      });
+      var jump = document.querySelector('[data-auth-jump]');
+      if (jump) jump.addEventListener('click', function () { showTab(jump.getAttribute('data-auth-jump')); });
+
+      var roleBtns = document.querySelectorAll('[data-role-btn]');
+      roleBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          roleBtns.forEach(function (b) {
+            b.className = 'px-2.5 py-2 rounded border border-outline bg-surface-container-lowest text-on-surface-variant hover:border-secondary font-label text-label-sm';
+          });
+          btn.className = 'px-2.5 py-2 rounded border border-secondary bg-secondary-container text-on-secondary-container font-label text-label-sm';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

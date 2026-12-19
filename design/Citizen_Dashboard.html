@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citizen Dashboard — CivicTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0bf283ba9688aaf5===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#142D4E',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#142D4E',
+        'secondary': '#2563EB',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBE1FF',
+        'on-secondary-container': '#002A78',
+        'accent': '#16A36A',
+        'on-accent': '#282828',
+        'accent-container': '#DCFCE7',
+        'on-accent-container': '#005232',
+        'surface': '#F5F7FA',
+        'on-surface': '#172B4D',
+        'on-surface-variant': '#637389',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'warning': '#F59E0B',
+        'on-warning': '#172B4D',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Left Sidebar (Citizen Shell) -->
+  <aside id="citizen-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-primary text-on-primary flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static lg:min-h-screen transition-transform duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-lg flex items-center justify-between border-b border-outline/20">
+        <a href="#overview" class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-secondary text-on-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_city</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-primary">CivicTrack</span>
+        </a>
+        <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden text-primary-container hover:text-on-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <nav aria-label="Citizen Navigation" class="p-gutter-md flex flex-col gap-1">
+        <a href="#overview" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-secondary text-on-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+        </a>
+        <a href="#report-issue" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Report an Issue</span>
+        </a>
+        <a href="#my-complaints" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">list_alt</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">My Complaints</span>
+        </a>
+        <a href="#community-map" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Community Map</span>
+        </a>
+        <a href="#notifications" class="flex items-center justify-between px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
+        </a>
+        <a href="#profile" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Profile</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-gutter-md border-t border-outline/20">
+      <a href="#logout" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-primary-container hover:bg-surface-container-lowest/10 hover:text-on-primary transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 h-16 bg-surface-container-lowest border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-2 rounded text-on-surface hover:bg-surface-container">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Citizen Overview</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="#report-issue" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hidden sm:inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Quick Report Issue</span>
+        </a>
+
+        <button type="button" aria-label="View notifications" class="relative p-2 rounded text-on-surface-variant hover:bg-surface-container">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>
+        </button>
+
+        <div class="flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBoUq3FEoUXy0Z7u8hf07ZRD7vH1mOGmJpaIGd-NHWis1XZIF_wGdUQKBmGqXi_xZRI7iQQOW3sHLFKgrXGNqdbgkew2FrDvY5M41EKppXOz7xOmSy8aLbm4mp9k5GIqB4wzUB9efpfiq83p9ewncv9OT36RbxemEFQzP-sgVMPd4fSTiUgMgeHzXXOQ7L4XT3ss-4Ofk6kAd_LQ2jUnsIELUUUMedQaaItxIfN5TsDB5K1z1j3Hvuag" alt="Maya Lin" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="6944fa2f30c1e554===../../images/avatar_citizen.jpg">
+          <div class="hidden sm:flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface leading-tight">Maya Lin</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant leading-tight">Ward 4 Resident</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-gutter-md lg:p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg">
+      <!-- Welcome Banner -->
+      <section class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Welcome back, Maya</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant mt-1">
+            You have 2 active reports in Ward 4. Your streetlight repair on 5th Avenue is scheduled for tomorrow morning.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+          <a href="#report-issue" class="sm:hidden inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded bg-secondary text-on-secondary hover:bg-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Quick Report Issue</span>
+          </a>
+          <a href="#community-map" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded bg-surface-container-lowest text-primary border border-outline hover:bg-surface-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">View Ward 4 Map</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4 KPI Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Reports</p>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums mt-1">12</p>
+          </div>
+          <div class="w-11 h-11 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pending Complaints</p>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums mt-1">2</p>
+          </div>
+          <div class="w-11 h-11 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center">
+            <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">In Progress</p>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-secondary tabular-nums mt-1">3</p>
+          </div>
+          <div class="w-11 h-11 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined" aria-hidden="true">engineering</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex items-center justify-between">
+          <div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Resolved Complaints</p>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-accent-container tabular-nums mt-1">7</p>
+          </div>
+          <div class="w-11 h-11 rounded-md bg-accent-container text-on-accent-container flex items-center justify-center">
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Main Grid: Recent Complaints Table + Statistics Chart -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+        <div class="xl:col-span-8 bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm overflow-hidden">
+          <div class="p-gutter-lg border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">My Recent Complaints</h3>
+            <a href="#my-complaints" data-design-text-token="label-md" class="font-label text-label-md text-secondary hover:text-primary">View All</a>
+          </div>
+          <div class="overflow-x-auto" data-component-id="table-standard" data-component-type="table" data-component-variant="standard">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">ID</span></th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Title</span></th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Category</span></th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Status</span></th>
+                  <th scope="col" class="px-gutter-md py-3 text-on-surface-variant"><span data-design-text-token="label-md" class="font-label text-label-md">Updated</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 tabular-nums"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0419</span></td>
+                  <td class="px-gutter-md py-3.5"><span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface">Oak St. Crosswalk Pothole</span></td>
+                  <td class="px-gutter-md py-3.5"><span data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Roads &amp; Potholes</span></td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span data-design-text-token="label-sm" class="font-label text-label-sm">In Progress</span></span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Dec 18, 2026</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 tabular-nums"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0411</span></td>
+                  <td class="px-gutter-md py-3.5"><span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface">5th Ave. Streetlight #48 Dark</span></td>
+                  <td class="px-gutter-md py-3.5"><span data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Broken Streetlights</span></td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container"><span class="w-1.5 h-1.5 rounded-full bg-warning"></span><span data-design-text-token="label-sm" class="font-label text-label-sm">Assigned</span></span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Dec 17, 2026</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 tabular-nums"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0398</span></td>
+                  <td class="px-gutter-md py-3.5"><span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface">Maple Ave. Curb Resurfacing</span></td>
+                  <td class="px-gutter-md py-3.5"><span data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Roads &amp; Potholes</span></td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span><span data-design-text-token="label-sm" class="font-label text-label-sm">Resolved</span></span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Dec 14, 2026</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                  <td class="px-gutter-md py-3.5 tabular-nums"><span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">CT-2026-0382</span></td>
+                  <td class="px-gutter-md py-3.5"><span data-design-text-token="body-md" class="text-body-md font-medium text-on-surface">Pine Park Overflowing Bin</span></td>
+                  <td class="px-gutter-md py-3.5"><span data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Garbage Accumulation</span></td>
+                  <td class="px-gutter-md py-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-container text-on-accent-container"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span><span data-design-text-token="label-sm" class="font-label text-label-sm">Resolved</span></span>
+                  </td>
+                  <td class="px-gutter-md py-3.5 tabular-nums"><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Dec 10, 2026</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Complaint Statistics Chart -->
+        <div class="xl:col-span-4 bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div>
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Complaint Statistics</h3>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Ward 4 resolution breakdown (Last 6 months)</p>
+          </div>
+          <div class="w-full pt-gutter-sm">
+            <svg viewBox="0 0 320 180" class="w-full h-44" role="img" aria-label="Monthly complaint resolution chart">
+              <line x1="30" y1="20" x2="30" y2="150" stroke="#E2E8F0" stroke-width="1"></line>
+              <line x1="30" y1="150" x2="310" y2="150" stroke="#E2E8F0" stroke-width="1"></line>
+              <line x1="30" y1="106" x2="310" y2="106" stroke="#F1F5F9" stroke-width="1"></line>
+              <line x1="30" y1="62" x2="310" y2="62" stroke="#F1F5F9" stroke-width="1"></line>
+              <!-- Bars: Reported vs Resolved -->
+              <rect x="44" y="88" width="14" height="62" rx="3" fill="#2563EB"></rect>
+              <rect x="60" y="96" width="14" height="54" rx="3" fill="#16A36A"></rect>
+              <rect x="90" y="72" width="14" height="78" rx="3" fill="#2563EB"></rect>
+              <rect x="106" y="80" width="14" height="70" rx="3" fill="#16A36A"></rect>
+              <rect x="136" y="64" width="14" height="86" rx="3" fill="#2563EB"></rect>
+              <rect x="152" y="74" width="14" height="76" rx="3" fill="#16A36A"></rect>
+              <rect x="182" y="54" width="14" height="96" rx="3" fill="#2563EB"></rect>
+              <rect x="198" y="60" width="14" height="90" rx="3" fill="#16A36A"></rect>
+              <rect x="228" y="42" width="14" height="108" rx="3" fill="#2563EB"></rect>
+              <rect x="244" y="48" width="14" height="102" rx="3" fill="#16A36A"></rect>
+              <rect x="274" y="68" width="14" height="82" rx="3" fill="#2563EB"></rect>
+              <rect x="290" y="76" width="14" height="74" rx="3" fill="#16A36A"></rect>
+              <!-- Labels -->
+              <text x="58" y="168" font-size="11" fill="#637389" text-anchor="middle" font-family="Inter">Jul</text>
+              <text x="104" y="168" font-size="11" fill="#637389" text-anchor="middle" font-family="Inter">Aug</text>
+              <text x="150" y="168" font-size="11" fill="#637389" text-anchor="middle" font-family="Inter">Sep</text>
+              <text x="196" y="168" font-size="11" fill="#637389" text-anchor="middle" font-family="Inter">Oct</text>
+              <text x="242" y="168" font-size="11" fill="#637389" text-anchor="middle" font-family="Inter">Nov</text>
+              <text x="288" y="168" font-size="11" fill="#637389" text-anchor="middle" font-family="Inter">Dec</text>
+            </svg>
+          </div>
+          <div class="flex items-center justify-center gap-gutter-lg pt-gutter-xs border-t border-outline-variant">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-secondary"></span><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Reported</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-accent"></span><span data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Resolved</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Row: Nearby Complaints + Community Activity -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Nearby Complaints (Within 1 km)</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ward 4</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-md rounded border border-outline-variant bg-surface-container-low flex items-center justify-between gap-gutter-md">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Elm Ave. Water Main Leak</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">320m away • 9 citizens affected</p>
+              </div>
+              <button type="button" class="px-3 py-1.5 rounded border border-outline bg-surface-container-lowest text-primary hover:bg-surface-container shrink-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Also Affected</span>
+              </button>
+            </div>
+            <div class="p-gutter-md rounded border border-outline-variant bg-surface-container-low flex items-center justify-between gap-gutter-md">
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Cedar St. Blocked Storm Drain</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">640m away • 5 citizens affected</p>
+              </div>
+              <button type="button" class="px-3 py-1.5 rounded border border-outline bg-surface-container-lowest text-primary hover:bg-surface-container shrink-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Also Affected</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-md border border-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Community Activity</h3>
+          <ul class="flex flex-col gap-gutter-md">
+            <li class="flex items-start gap-gutter-sm">
+              <div class="w-8 h-8 rounded-full bg-accent-container text-on-accent-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+              </div>
+              <div>
+                <p data-design-text-token="body-md" class="text-body-md text-on-surface"><span class="font-semibold">Public Works Crew #4</span> marked <span class="font-mono text-mono-md text-secondary">CT-2026-0398</span> as Resolved.</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">2 hours ago</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment_ind</span>
+              </div>
+              <div>
+                <p data-design-text-token="body-md" class="text-body-md text-on-surface"><span class="font-semibold">Officer David Kim</span> assigned your report <span class="font-mono text-mono-md text-secondary">CT-2026-0411</span> to Electrical Team B.</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-variant">Yesterday at 4:15 PM</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('citizen-sidebar');
+      var openBtn = document.getElementById('open-sidebar-btn');
+      var closeBtn = document.getElementById('close-sidebar-btn');
+      if (openBtn && sidebar) openBtn.addEventListener('click', function () { sidebar.classList.remove('-translate-x-full'); });
+      if (closeBtn && sidebar) closeBtn.addEventListener('click', function () { sidebar.classList.add('-translate-x-full'); });
+    })();
+  </script>
+
+
+</body></html>

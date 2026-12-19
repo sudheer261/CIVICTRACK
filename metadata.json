@@ -1,0 +1,6 @@
+{
+  "name": "CivicTrack",
+  "description": "Report. Track. Resolve. Build Better Communities. Smart local problem reporting and municipal operations platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
